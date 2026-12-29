@@ -515,6 +515,26 @@
             background-color: #ffffff !important;
             border-bottom-color: #e2e8f0 !important;
         }
+        /* Match Reports tabs dark mode */
+        html[data-theme="dark"] #reportTabs {
+            background-color: var(--cv-surface-muted) !important;
+            border: 1px solid var(--cv-border) !important;
+        }
+        html[data-theme="dark"] #reportTabs button:not(.active) {
+            color: var(--cv-ink-soft) !important;
+        }
+        html[data-theme="dark"] #reportTabs button:not(.active):hover {
+            background-color: rgba(255, 255, 255, 0.06) !important;
+            color: var(--cv-ink) !important;
+        }
+        html[data-theme="dark"] #reportTabs button.active#tab-all {
+            background-color: var(--cv-yellow) !important;
+            color: #14171d !important;
+        }
+        html[data-theme="dark"] #reportTabs button.active#tab-all .badge {
+            background-color: rgba(20, 23, 29, 0.16) !important;
+            color: #14171d !important;
+        }
         html[data-theme="dark"] .cv-trend-pill.positive {
             background: rgba(52, 211, 153, 0.14) !important;
             color: #6ee7b7 !important;
