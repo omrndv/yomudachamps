@@ -515,6 +515,27 @@
             background-color: #ffffff !important;
             border-bottom-color: #e2e8f0 !important;
         }
+        /* Bootstrap subtle badges contrast in Dark Mode */
+        html[data-theme="dark"] .bg-secondary-subtle {
+            background-color: rgba(148, 163, 184, 0.16) !important;
+            color: #cbd5e1 !important;
+            border-color: rgba(148, 163, 184, 0.25) !important;
+        }
+        html[data-theme="dark"] .bg-warning-subtle {
+            background-color: rgba(229, 185, 58, 0.16) !important;
+            color: var(--cv-yellow-ink) !important;
+            border-color: rgba(229, 185, 58, 0.3) !important;
+        }
+        html[data-theme="dark"] .bg-success-subtle {
+            background-color: rgba(52, 211, 153, 0.15) !important;
+            color: #6ee7b7 !important;
+            border-color: rgba(52, 211, 153, 0.28) !important;
+        }
+        html[data-theme="dark"] .bg-danger-subtle {
+            background-color: rgba(248, 113, 113, 0.15) !important;
+            color: #fca5a5 !important;
+            border-color: rgba(248, 113, 113, 0.28) !important;
+        }
         html[data-theme="dark"] .cv-trend-pill.positive {
             background: rgba(52, 211, 153, 0.14) !important;
             color: #6ee7b7 !important;
