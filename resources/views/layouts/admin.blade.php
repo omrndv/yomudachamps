@@ -371,10 +371,30 @@
             color: #14171d !important;
         }
         html[data-theme="dark"] button[type="submit"][style*="background: var(--cv-ink)"],
+        html[data-theme="dark"] #manualSave,
         html[data-theme="dark"] .admin-topbar div[style*="background: var(--cv-ink)"] {
             background: var(--cv-yellow) !important;
             color: #14171d !important;
             border-color: #d4a72c !important;
+        }
+        html[data-theme="dark"] #floatingActionBar > div {
+            background: #20252f !important;
+            border: 1px solid #343c4b !important;
+            color: #eceff4 !important;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
+        }
+        html[data-theme="dark"] #floatingActionBar span,
+        html[data-theme="dark"] #floatingActionBar button[onclick="deselectAll()"] {
+            color: #c5ccd6 !important;
+        }
+        html[data-theme="dark"] #floatingActionBar #countSelectedFloat {
+            color: var(--cv-yellow-ink) !important;
+        }
+        html[data-theme="dark"] .sm-capacity-pill,
+        html[data-theme="dark"] .badge[style*="background: var(--cv-ink)"] {
+            background: var(--cv-yellow-soft) !important;
+            color: var(--cv-yellow-ink) !important;
+            border: 1px solid rgba(229, 185, 58, 0.3) !important;
         }
         html[data-theme="dark"] .cv-trend-pill.positive {
             background: rgba(52, 211, 153, 0.14) !important;
