@@ -32,6 +32,16 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="icon" type="image/png" href="{{ asset('images/logo-yomuda.png') }}">
 
+    <script>
+        (function() {
+            try {
+                if (localStorage.getItem('ymd_admin_theme') === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
     <style>
         :root {
             --cv-font: 'Satoshi', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -61,6 +71,330 @@
             --cv-radius: 16px;
             --cv-shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
             --cv-shadow-md: 0 8px 24px -12px rgba(17, 24, 39, 0.12);
+        }
+
+        /* Curated Neutral Graphite Dark Mode */
+        html[data-theme="dark"] {
+            color-scheme: dark;
+            --cv-bg: #0e1014;
+            --cv-shell: #14171d;
+            --cv-surface: #191d25;
+            --cv-surface-muted: #20252f;
+            --cv-border: #262c37;
+            --cv-border-strong: #343c4b;
+            --cv-ink: #eceff4;
+            --cv-ink-soft: #c5ccd6;
+            --cv-muted: #8b95a5;
+            --cv-yellow: #e5b93a;
+            --cv-yellow-hover: #f2c94c;
+            --cv-yellow-soft: rgba(229, 185, 58, 0.14);
+            --cv-yellow-tint: rgba(229, 185, 58, 0.08);
+            --cv-yellow-ink: #f3cf65;
+            --cv-teal: #22b8cf;
+            --cv-teal-soft: rgba(34, 184, 207, 0.14);
+            --cv-emerald: #34d399;
+            --cv-emerald-soft: rgba(52, 211, 153, 0.14);
+            --cv-danger: #f87171;
+            --cv-danger-soft: rgba(248, 113, 113, 0.12);
+            --cv-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+            --cv-shadow-md: 0 12px 28px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Dark Mode Component Polish */
+        html[data-theme="dark"] .sidebar-user-card {
+            background: var(--cv-surface-muted);
+            border-color: var(--cv-border);
+        }
+        html[data-theme="dark"] .sidebar-nav .nav-link:hover {
+            background: var(--cv-surface-muted);
+            color: var(--cv-ink);
+        }
+        html[data-theme="dark"] .sidebar-nav .nav-link.active {
+            background: rgba(229, 185, 58, 0.14) !important;
+            border-color: rgba(229, 185, 58, 0.3) !important;
+            color: var(--cv-yellow-ink) !important;
+        }
+        html[data-theme="dark"] .sidebar-nav .nav-link.active i {
+            color: var(--cv-yellow-ink) !important;
+        }
+        html[data-theme="dark"] .sidebar-footer .nav-link-logout {
+            background: rgba(248, 113, 113, 0.1);
+            border-color: rgba(248, 113, 113, 0.28);
+            color: #fca5a5 !important;
+        }
+        html[data-theme="dark"] .sidebar-footer .nav-link-logout:hover {
+            background: rgba(248, 113, 113, 0.2);
+            color: #fecaca !important;
+        }
+        html[data-theme="dark"] #toggleSidebar {
+            background: var(--cv-surface);
+            border-color: var(--cv-border-strong);
+            color: var(--cv-ink-soft);
+        }
+        html[data-theme="dark"] .navbar-mobile {
+            background: var(--cv-shell);
+            border-bottom-color: var(--cv-border);
+        }
+        html[data-theme="dark"] .topbar-icon-btn {
+            background: var(--cv-surface);
+            border-color: var(--cv-border);
+            color: var(--cv-ink-soft);
+        }
+        html[data-theme="dark"] .topbar-icon-btn:hover {
+            background: var(--cv-surface-muted);
+            color: var(--cv-ink);
+        }
+        html[data-theme="dark"] .card,
+        html[data-theme="dark"] .card-custom,
+        html[data-theme="dark"] .cv-card,
+        html[data-theme="dark"] .cv-kpi,
+        html[data-theme="dark"] .sn-featured-card,
+        html[data-theme="dark"] .sn-grid-card,
+        html[data-theme="dark"] .sm-team-card,
+        html[data-theme="dark"] .modal-content,
+        html[data-theme="dark"] .dropdown-menu,
+        html[data-theme="dark"] .popover,
+        html[data-theme="dark"] .bg-white {
+            background-color: var(--cv-surface) !important;
+            border-color: var(--cv-border) !important;
+            color: var(--cv-ink) !important;
+        }
+        html[data-theme="dark"] .bg-light,
+        html[data-theme="dark"] .sn-role-box,
+        html[data-theme="dark"] .sm-role-box,
+        html[data-theme="dark"] .sm-empty-slot,
+        html[data-theme="dark"] .sn-poster-fallback,
+        html[data-theme="dark"] .sn-thumb {
+            background-color: var(--cv-surface-muted) !important;
+            border-color: var(--cv-border) !important;
+            color: var(--cv-muted) !important;
+        }
+        html[data-theme="dark"] .sn-player-card,
+        html[data-theme="dark"] .sm-player-card,
+        html[data-theme="dark"] .nt-item {
+            background-color: var(--cv-surface) !important;
+            border-color: var(--cv-border) !important;
+            color: var(--cv-ink) !important;
+        }
+        html[data-theme="dark"] .nt-item.active {
+            background: rgba(229, 185, 58, 0.14) !important;
+            border-color: rgba(229, 185, 58, 0.35) !important;
+        }
+        html[data-theme="dark"] .nt-editor-footer {
+            background: var(--cv-shell) !important;
+            border-top-color: var(--cv-border) !important;
+        }
+        html[data-theme="dark"] .cv-pay-item {
+            background: var(--cv-surface-muted) !important;
+            border-color: var(--cv-border) !important;
+        }
+        html[data-theme="dark"] .text-dark,
+        html[data-theme="dark"] .text-body,
+        html[data-theme="dark"] .dropdown-item {
+            color: var(--cv-ink) !important;
+        }
+        html[data-theme="dark"] .text-secondary,
+        html[data-theme="dark"] .text-muted {
+            color: var(--cv-muted) !important;
+        }
+        html[data-theme="dark"] .dropdown-item:hover {
+            background-color: var(--cv-surface-muted) !important;
+        }
+        html[data-theme="dark"] .dropdown-divider {
+            border-color: var(--cv-border) !important;
+        }
+        html[data-theme="dark"] .table {
+            --bs-table-bg: transparent;
+            --bs-table-color: var(--cv-ink);
+            --bs-table-border-color: var(--cv-border);
+            --bs-table-hover-bg: rgba(255, 255, 255, 0.03);
+            --bs-table-hover-color: var(--cv-ink);
+            color: var(--cv-ink) !important;
+        }
+        html[data-theme="dark"] thead th,
+        html[data-theme="dark"] .sn-table thead th,
+        html[data-theme="dark"] .ds-table thead th,
+        html[data-theme="dark"] .td-table thead th,
+        html[data-theme="dark"] .fn-table thead th,
+        html[data-theme="dark"] .cv-table thead th,
+        html[data-theme="dark"] .sm-team-header {
+            background: rgba(229, 185, 58, 0.09) !important;
+            color: var(--cv-yellow-ink) !important;
+            border-bottom-color: rgba(229, 185, 58, 0.22) !important;
+        }
+        html[data-theme="dark"] .table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.025) !important;
+        }
+        html[data-theme="dark"] .form-control,
+        html[data-theme="dark"] .form-select,
+        html[data-theme="dark"] .input-group-text,
+        html[data-theme="dark"] .sn-search input,
+        html[data-theme="dark"] .ds-search input,
+        html[data-theme="dark"] .td-search input,
+        html[data-theme="dark"] .nt-search input,
+        html[data-theme="dark"] .sn-select,
+        html[data-theme="dark"] .ds-select,
+        html[data-theme="dark"] .td-input,
+        html[data-theme="dark"] .sn-input,
+        html[data-theme="dark"] .ds-input,
+        html[data-theme="dark"] .fn-input,
+        html[data-theme="dark"] .sm-input,
+        html[data-theme="dark"] .cv-input {
+            background-color: var(--cv-surface-muted) !important;
+            border-color: var(--cv-border-strong) !important;
+            color: var(--cv-ink) !important;
+        }
+        html[data-theme="dark"] .form-control::placeholder,
+        html[data-theme="dark"] input::placeholder,
+        html[data-theme="dark"] textarea::placeholder {
+            color: #6b7688 !important;
+        }
+        html[data-theme="dark"] .btn-close {
+            filter: invert(1) grayscale(100%) brightness(180%);
+        }
+        html[data-theme="dark"] .btn-light,
+        html[data-theme="dark"] .ds-btn-secondary,
+        html[data-theme="dark"] .fn-btn-secondary,
+        html[data-theme="dark"] .sm-btn-secondary,
+        html[data-theme="dark"] .td-reset-btn,
+        html[data-theme="dark"] .sn-page-btn:not(.active),
+        html[data-theme="dark"] .td-page-btn:not(.active),
+        html[data-theme="dark"] .cv-preset-btn:not(.active),
+        html[data-theme="dark"] .btn-outline-secondary {
+            background-color: var(--cv-surface-muted) !important;
+            border-color: var(--cv-border-strong) !important;
+            color: var(--cv-ink) !important;
+        }
+        html[data-theme="dark"] .cv-icon-chip,
+        html[data-theme="dark"] .ds-icon-chip,
+        html[data-theme="dark"] .td-icon-chip,
+        html[data-theme="dark"] .fn-icon-chip,
+        html[data-theme="dark"] .sn-count-pill,
+        html[data-theme="dark"] .td-count-pill,
+        html[data-theme="dark"] .sm-count-pill,
+        html[data-theme="dark"] .sm-rank-pill,
+        html[data-theme="dark"] .cv-method-badge,
+        html[data-theme="dark"] .td-season-link {
+            background: var(--cv-surface-muted) !important;
+            color: var(--cv-ink-soft) !important;
+            border-color: var(--cv-border) !important;
+        }
+        html[data-theme="dark"] .sn-view-toggle,
+        html[data-theme="dark"] .td-view-toggle,
+        html[data-theme="dark"] .ds-segmented,
+        html[data-theme="dark"] .cv-segmented {
+            background: var(--cv-shell) !important;
+            border-color: var(--cv-border) !important;
+        }
+        html[data-theme="dark"] .sn-toggle-btn.active,
+        html[data-theme="dark"] .td-toggle-btn.active,
+        html[data-theme="dark"] .ds-seg-btn.active,
+        html[data-theme="dark"] .cv-seg-btn.active {
+            background: var(--cv-surface-muted) !important;
+            color: var(--cv-ink) !important;
+        }
+        html[data-theme="dark"] .cv-progress,
+        html[data-theme="dark"] .sn-progress,
+        html[data-theme="dark"] .ds-progress,
+        html[data-theme="dark"] .progress {
+            background: #272e3b !important;
+        }
+        html[data-theme="dark"] .modal-header,
+        html[data-theme="dark"] .modal-footer {
+            border-color: var(--cv-border) !important;
+            background-color: var(--cv-surface) !important;
+        }
+        html[data-theme="dark"] .team-drop-zone {
+            background: var(--cv-shell) !important;
+        }
+        html[data-theme="dark"] .sn-pill.open,
+        html[data-theme="dark"] .ds-pill.paid,
+        html[data-theme="dark"] .td-pill.paid,
+        html[data-theme="dark"] .fn-pill.income,
+        html[data-theme="dark"] .nt-status.saved,
+        html[data-theme="dark"] .sm-role-chip.filled {
+            background: rgba(52, 211, 153, 0.14) !important;
+            color: #6ee7b7 !important;
+            border-color: rgba(52, 211, 153, 0.25) !important;
+        }
+        html[data-theme="dark"] .sn-pill.closed,
+        html[data-theme="dark"] .ds-pill.dup,
+        html[data-theme="dark"] .fn-pill.expense,
+        html[data-theme="dark"] .nt-status.error {
+            background: rgba(248, 113, 113, 0.14) !important;
+            color: #fca5a5 !important;
+        }
+        html[data-theme="dark"] .sm-role-chip {
+            background: var(--cv-surface) !important;
+            border-color: var(--cv-border) !important;
+            color: var(--cv-muted) !important;
+        }
+        html[data-theme="dark"] .apexcharts-text,
+        html[data-theme="dark"] .apexcharts-legend-text {
+            fill: var(--cv-muted) !important;
+            color: var(--cv-ink-soft) !important;
+        }
+        html[data-theme="dark"] .apexcharts-gridline {
+            stroke: #262c37 !important;
+        }
+        html[data-theme="dark"] .apexcharts-tooltip {
+            background: #20252f !important;
+            border-color: #343c4b !important;
+            color: #eceff4 !important;
+        }
+        html[data-theme="dark"] .apexcharts-tooltip-title {
+            background: #191d25 !important;
+            border-bottom-color: #262c37 !important;
+            color: #eceff4 !important;
+        }
+        /* Fix inline white/slate backgrounds and text on yellow/primary buttons */
+        html[data-theme="dark"] [style*="background: #fff"],
+        html[data-theme="dark"] [style*="background:#fff"],
+        html[data-theme="dark"] [style*="background: #f1f5f9"],
+        html[data-theme="dark"] [style*="background: #f8fafc"],
+        html[data-theme="dark"] [style*="background-color: #f8fafc"] {
+            background: var(--cv-surface-muted) !important;
+            background-color: var(--cv-surface-muted) !important;
+            border-color: var(--cv-border-strong) !important;
+            color: var(--cv-ink) !important;
+        }
+        html[data-theme="dark"] [style*="background: var(--cv-yellow)"],
+        html[data-theme="dark"] .cv-arrow-btn,
+        html[data-theme="dark"] .sn-page-btn.active,
+        html[data-theme="dark"] .td-page-btn.active {
+            background: var(--cv-yellow) !important;
+            color: #14171d !important;
+            border-color: #d4a72c !important;
+        }
+        html[data-theme="dark"] [style*="background: var(--cv-yellow)"] i,
+        html[data-theme="dark"] .cv-arrow-btn i {
+            color: #14171d !important;
+        }
+        html[data-theme="dark"] button[type="submit"][style*="background: var(--cv-ink)"],
+        html[data-theme="dark"] .admin-topbar div[style*="background: var(--cv-ink)"] {
+            background: var(--cv-yellow) !important;
+            color: #14171d !important;
+            border-color: #d4a72c !important;
+        }
+        html[data-theme="dark"] .cv-trend-pill.positive {
+            background: rgba(52, 211, 153, 0.14) !important;
+            color: #6ee7b7 !important;
+        }
+        html[data-theme="dark"] .cv-status-pill.ongoing {
+            background: rgba(34, 184, 207, 0.16) !important;
+            color: #67e8f9 !important;
+        }
+        html[data-theme="dark"] .cv-status-pill.paid {
+            background: rgba(52, 211, 153, 0.14) !important;
+            color: #6ee7b7 !important;
+        }
+        html[data-theme="dark"] .cv-preset-btn.active {
+            background: rgba(229, 185, 58, 0.16) !important;
+            border-color: rgba(229, 185, 58, 0.35) !important;
+            color: var(--cv-yellow-ink) !important;
+        }
+        html[data-theme="dark"] .cv-kpi:hover {
+            border-color: var(--cv-border-strong) !important;
         }
 
         html, body {
@@ -581,6 +915,26 @@
         if (localStorage.getItem('sidebar-collapsed') === 'true') {
             document.body.classList.add('sidebar-collapsed');
         }
+        function syncThemeIcons() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.querySelectorAll('.theme-toggle-icon').forEach(icon => {
+                icon.className = isDark
+                    ? 'bi bi-sun theme-toggle-icon'
+                    : 'bi bi-moon-stars theme-toggle-icon';
+            });
+        }
+        function toggleAdminTheme() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                document.documentElement.removeAttribute('data-theme');
+                try { localStorage.setItem('ymd_admin_theme', 'light'); } catch (e) {}
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                try { localStorage.setItem('ymd_admin_theme', 'dark'); } catch (e) {}
+            }
+            syncThemeIcons();
+        }
+        document.addEventListener('DOMContentLoaded', syncThemeIcons);
     </script>
 
     {{-- Mobile Header --}}
@@ -594,9 +948,14 @@
                     YOMUDA
                 </span>
             </a>
-            <button class="btn border-0 p-1 topbar-icon-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMobile" aria-controls="sidebarMobile" aria-label="Buka menu navigasi">
-                <i class="bi bi-list fs-4"></i>
-            </button>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn border-0 p-1 topbar-icon-btn" onclick="toggleAdminTheme()" aria-label="Ganti tema terang atau gelap" title="Ganti tema">
+                    <i class="bi bi-moon-stars theme-toggle-icon" aria-hidden="true"></i>
+                </button>
+                <button class="btn border-0 p-1 topbar-icon-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMobile" aria-controls="sidebarMobile" aria-label="Buka menu navigasi">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -789,6 +1148,10 @@
     {{-- Desktop Topbar --}}
     <header class="admin-topbar">
         <div class="d-flex align-items-center gap-2">
+            <button type="button" class="topbar-icon-btn" onclick="toggleAdminTheme()" title="Ganti tema (Terang / Gelap)" aria-label="Ganti tema terang atau gelap">
+                <i class="bi bi-moon-stars theme-toggle-icon" aria-hidden="true"></i>
+            </button>
+
             @if(Auth::check() && Auth::user()->hasPermission('gateway_notifications'))
             <a href="{{ route('admin.settings.gateway_notifications') }}" class="topbar-icon-btn" title="Notifikasi Gateway" aria-label="Buka Notifikasi Gateway">
                 <i class="bi bi-bell" aria-hidden="true"></i>
