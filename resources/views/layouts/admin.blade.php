@@ -459,6 +459,52 @@
             color: var(--cv-yellow-ink) !important;
             border: 1px solid rgba(229, 185, 58, 0.3) !important;
         }
+        /* Bracket page dark mode controls */
+        html[data-theme="dark"] .search-box-season {
+            background: var(--cv-surface-muted) !important;
+            border-color: var(--cv-border-strong) !important;
+        }
+        html[data-theme="dark"] .search-box-season:focus-within {
+            background: var(--cv-shell) !important;
+            border-color: var(--cv-yellow) !important;
+        }
+        html[data-theme="dark"] .search-box-season input {
+            background: transparent !important;
+            color: var(--cv-ink) !important;
+        }
+        html[data-theme="dark"] .search-box-season i {
+            color: var(--cv-muted) !important;
+        }
+        html[data-theme="dark"] .btn-outline-warning {
+            background: rgba(229, 185, 58, 0.12) !important;
+            border-color: rgba(229, 185, 58, 0.38) !important;
+            color: var(--cv-yellow-ink) !important;
+        }
+        html[data-theme="dark"] .btn-outline-warning:hover {
+            background: var(--cv-yellow) !important;
+            border-color: var(--cv-yellow) !important;
+            color: #14171d !important;
+        }
+        html[data-theme="dark"] .btn-outline-danger {
+            background: rgba(248, 113, 113, 0.12) !important;
+            border-color: rgba(248, 113, 113, 0.38) !important;
+            color: #fca5a5 !important;
+        }
+        html[data-theme="dark"] .btn-outline-danger:hover {
+            background: #dc2626 !important;
+            border-color: #dc2626 !important;
+            color: #ffffff !important;
+        }
+        html[data-theme="dark"] .btn-warning,
+        html[data-theme="dark"] .round-filter-btn.active {
+            background: var(--cv-yellow) !important;
+            border-color: #d4a72c !important;
+            color: #14171d !important;
+        }
+        html[data-theme="dark"] .btn-warning i,
+        html[data-theme="dark"] .round-filter-btn.active i {
+            color: #14171d !important;
+        }
         html[data-theme="dark"] .cv-trend-pill.positive {
             background: rgba(52, 211, 153, 0.14) !important;
             color: #6ee7b7 !important;
