@@ -411,6 +411,11 @@
             color: #eceff4 !important;
         }
         /* Fix inline white/slate backgrounds and text on yellow/primary buttons */
+        html[data-theme="dark"] .container-fluid[style*="background-color: #f8fafc"],
+        html[data-theme="dark"] .container-fluid[style*="background: #f8fafc"] {
+            background: var(--cv-bg) !important;
+            background-color: var(--cv-bg) !important;
+        }
         html[data-theme="dark"] [style*="background: #fff"],
         html[data-theme="dark"] [style*="background:#fff"],
         html[data-theme="dark"] [style*="background: #f1f5f9"],
@@ -633,10 +638,15 @@
             background: var(--cv-yellow) !important;
             color: #14171d !important;
         }
-        html[data-theme="dark"] .admin-action-tools .btn {
+        html[data-theme="dark"] .admin-action-tools .btn,
+        html[data-theme="dark"] .btn-table-dots {
             background: var(--cv-surface-muted) !important;
-            border-color: var(--cv-border-strong) !important;
+            border: 1px solid var(--cv-border-strong) !important;
             color: var(--cv-ink-soft) !important;
+        }
+        html[data-theme="dark"] .btn-table-dots:hover {
+            background: #2a3140 !important;
+            color: var(--cv-ink) !important;
         }
         html[data-theme="dark"] .cv-trend-pill.positive {
             background: rgba(52, 211, 153, 0.14) !important;
