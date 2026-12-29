@@ -536,6 +536,108 @@
             color: #fca5a5 !important;
             border-color: rgba(248, 113, 113, 0.28) !important;
         }
+        /* Manage Admins page dark mode */
+        html[data-theme="dark"] .admin-stat-card,
+        html[data-theme="dark"] .admin-main-card {
+            background: var(--cv-surface) !important;
+            border-color: var(--cv-border) !important;
+            color: var(--cv-ink) !important;
+        }
+        html[data-theme="dark"] .stat-details strong,
+        html[data-theme="dark"] .admin-name-title,
+        html[data-theme="dark"] .access-count-label,
+        html[data-theme="dark"] .activity-cell strong {
+            color: var(--cv-ink) !important;
+        }
+        html[data-theme="dark"] .stat-details span,
+        html[data-theme="dark"] .admin-subtext,
+        html[data-theme="dark"] .activity-cell span {
+            color: var(--cv-muted) !important;
+        }
+        html[data-theme="dark"] .stat-icon-wrapper.gray {
+            background: var(--cv-surface-muted) !important;
+            color: var(--cv-ink-soft) !important;
+        }
+        html[data-theme="dark"] .stat-icon-wrapper.green,
+        html[data-theme="dark"] .live-status-pill,
+        html[data-theme="dark"] .status-pill.online {
+            background: rgba(52, 211, 153, 0.14) !important;
+            color: #6ee7b7 !important;
+            border-color: rgba(52, 211, 153, 0.28) !important;
+        }
+        html[data-theme="dark"] .stat-icon-wrapper.blue {
+            background: rgba(59, 130, 246, 0.14) !important;
+            color: #93c5fd !important;
+        }
+        html[data-theme="dark"] .stat-icon-wrapper.orange {
+            background: rgba(229, 185, 58, 0.14) !important;
+            color: var(--cv-yellow-ink) !important;
+        }
+        html[data-theme="dark"] .admin-toolbar {
+            background: var(--cv-surface) !important;
+            border-bottom-color: var(--cv-border) !important;
+        }
+        html[data-theme="dark"] .admin-search-box input {
+            background: var(--cv-surface-muted) !important;
+            border-color: var(--cv-border-strong) !important;
+            color: var(--cv-ink) !important;
+        }
+        html[data-theme="dark"] .admin-filter-chip {
+            background: var(--cv-surface-muted) !important;
+            border-color: var(--cv-border) !important;
+            color: var(--cv-ink-soft) !important;
+        }
+        html[data-theme="dark"] .admin-filter-chip:hover {
+            background: #282f3c !important;
+            color: var(--cv-ink) !important;
+        }
+        html[data-theme="dark"] .admin-filter-chip.active {
+            background: var(--cv-yellow) !important;
+            border-color: #d4a72c !important;
+            color: #14171d !important;
+        }
+        html[data-theme="dark"] .admin-filter-chip.active .chip-count {
+            background: rgba(20, 23, 29, 0.16) !important;
+            color: #14171d !important;
+        }
+        html[data-theme="dark"] .chip-count {
+            background: rgba(255, 255, 255, 0.08) !important;
+            color: var(--cv-ink-soft) !important;
+        }
+        html[data-theme="dark"] .admin-data-table th {
+            background: rgba(229, 185, 58, 0.09) !important;
+            color: var(--cv-yellow-ink) !important;
+            border-bottom-color: rgba(229, 185, 58, 0.22) !important;
+        }
+        html[data-theme="dark"] .admin-data-table td {
+            border-bottom-color: var(--cv-border) !important;
+            color: var(--cv-ink) !important;
+        }
+        html[data-theme="dark"] .admin-data-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.025) !important;
+        }
+        html[data-theme="dark"] .status-pill.offline {
+            background: var(--cv-surface-muted) !important;
+            color: var(--cv-muted) !important;
+            border-color: var(--cv-border-strong) !important;
+        }
+        html[data-theme="dark"] .access-meter {
+            background: #272e3b !important;
+        }
+        html[data-theme="dark"] .btn-manage-perms {
+            background: rgba(229, 185, 58, 0.12) !important;
+            border-color: rgba(229, 185, 58, 0.3) !important;
+            color: var(--cv-yellow-ink) !important;
+        }
+        html[data-theme="dark"] .btn-manage-perms:hover {
+            background: var(--cv-yellow) !important;
+            color: #14171d !important;
+        }
+        html[data-theme="dark"] .admin-action-tools .btn {
+            background: var(--cv-surface-muted) !important;
+            border-color: var(--cv-border-strong) !important;
+            color: var(--cv-ink-soft) !important;
+        }
         html[data-theme="dark"] .cv-trend-pill.positive {
             background: rgba(52, 211, 153, 0.14) !important;
             color: #6ee7b7 !important;
