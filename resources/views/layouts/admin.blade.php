@@ -505,6 +505,16 @@
         html[data-theme="dark"] .round-filter-btn.active i {
             color: #14171d !important;
         }
+        /* Keep bracket canvas respecting its own Light/Dark switch */
+        html[data-theme="dark"] #bracketCardContainer.theme-light {
+            background-color: #f8fafc !important;
+            border-color: #e2e8f0 !important;
+            color: #1e293b !important;
+        }
+        html[data-theme="dark"] #bracketCardContainer.theme-light .round-headers-bar {
+            background-color: #ffffff !important;
+            border-bottom-color: #e2e8f0 !important;
+        }
         html[data-theme="dark"] .cv-trend-pill.positive {
             background: rgba(52, 211, 153, 0.14) !important;
             color: #6ee7b7 !important;
