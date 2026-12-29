@@ -1,226 +1,136 @@
 @extends('layouts.admin')
 
-@section('content')
-<div class="container-fluid py-4" style="background-color: #f8fafc; min-height: 100vh;">
-<style>
-    /* Premium Page styling */
-    .log-card {
-        background: #ffffff;
-        border: 1px solid rgba(0,0,0,0.06);
-        border-radius: 16px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
-        overflow: hidden;
-    }
-    .log-table th {
-        font-size: 0.72rem;
-        letter-spacing: 0.8px;
-        font-weight: 700;
-        text-transform: uppercase;
-        color: #64748b;
-        background-color: #f8fafc;
-        border-bottom: 1px solid #edf2f7;
-        padding: 14px 16px;
-    }
-    .log-table td {
-        padding: 14px 16px;
-        border-bottom: 1px solid #f1f5f9;
-        font-size: 0.85rem;
-    }
-    .log-table tr:last-child td {
-        border-bottom: 0;
-    }
-    
-    /* Tabs Filter Styling mimicking Settings Page */
-    .log-tabs {
-        display: flex;
-        gap: 4px;
-        background: #f1f5f9;
-        border-radius: 14px;
-        padding: 4px;
-        overflow-x: auto;
-        scrollbar-width: none;
-    }
-    .log-tabs::-webkit-scrollbar { display: none; }
-    .log-tab {
-        padding: 10px 18px;
-        border-radius: 10px;
-        font-size: 0.82rem;
-        font-weight: 600;
-        color: #64748b;
-        background: transparent;
-        border: none;
-        white-space: nowrap;
-        text-decoration: none !important;
-        transition: all 0.15s ease;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-    .log-tab:hover {
-        color: #334155;
-        background: rgba(255,255,255,0.6);
-    }
-    .log-tab.active {
-        background: #ffffff;
-        color: #0f172a;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-    }
-    
-    /* Subtle Soft Badges */
-    .badge-soft {
-        font-size: 0.68rem;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
-        padding: 6px 12px;
-        border-radius: 8px;
-        min-width: 75px;
-        text-align: center;
-        display: inline-block;
-    }
-    .badge-soft-danger {
-        background-color: #fef2f2;
-        color: #dc2626;
-        border: 1px solid #fee2e2;
-    }
-    .badge-soft-success {
-        background-color: #f0fdf4;
-        color: #16a34a;
-        border: 1px solid #d1fae5;
-    }
-    .badge-soft-warning {
-        background-color: #fffbeb;
-        color: #d97706;
-        border: 1px solid #fef3c7;
-    }
-    .badge-soft-info {
-        background-color: #f0fdfa;
-        color: #0d9488;
-        border: 1px solid #ccfbf1;
-    }
-    .badge-soft-secondary {
-        background-color: #f8fafc;
-        color: #475569;
-        border: 1px solid #e2e8f0;
-    }
-</style>
+@section('title', 'Log Aktivitas Admin')
 
+@section('content')
+<div class="container-fluid p-0">
     {{-- Header --}}
-    <div class="row align-items-center mb-4">
-        <div class="col-12 col-md-9 mb-3 mb-md-0">
-            <h2 class="fw-bold text-dark mb-1" style="font-size: 1.6rem; letter-spacing: -0.5px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="fw-bold mb-1" style="font-size: 1.6rem; letter-spacing: -0.025em; color: var(--cv-ink);">
                 Log Aktivitas Admin
-            </h2>
-            <p class="text-secondary mb-0" style="font-size: 0.85rem;">
+            </h1>
+            <p class="mb-0" style="font-size: 0.875rem; color: var(--cv-muted);">
                 Audit log aktivitas, pelacakan IP address, sistem operasi, browser, dan waktu perubahan sistem.
             </p>
         </div>
-        <div class="col-12 col-md-3 text-md-end">
-            <form action="{{ route('admin.activity-log.clear') }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus seluruh log aktivitas secara permanen? Tindakan ini tidak dapat dibatalkan.');" class="d-inline-block w-100">
-                @csrf
-                <button type="submit" class="btn btn-outline-danger fw-semibold px-4 py-2.5 rounded-pill w-100 d-inline-flex align-items-center justify-content-center gap-2" style="font-size: 0.82rem; border-width: 1.5px;">
-                    <i class="bi bi-trash3-fill"></i> Bersihkan Semua Log
-                </button>
-            </form>
+        <form action="{{ route('admin.activity-log.clear') }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus seluruh log aktivitas secara permanen? Tindakan ini tidak dapat dibatalkan.');">
+            @csrf
+            <button type="submit" class="btn btn-sm fw-bold rounded-3 px-3 d-inline-flex align-items-center gap-2 al-btn-danger">
+                <i class="bi bi-trash3" aria-hidden="true"></i>
+                <span>Bersihkan Semua Log</span>
+            </button>
+        </form>
+    </div>
+
+    {{-- Main Card (Tabs + Table) --}}
+    <section class="cv-card overflow-hidden" aria-label="Daftar log aktivitas admin">
+        {{-- Tabs Filter --}}
+        <div class="p-3 p-md-4" style="border-bottom: 1px solid var(--cv-border);">
+            <div class="al-segmented" role="tablist" aria-label="Filter kategori log">
+                <a href="{{ route('admin.activity-log', ['type' => 'login']) }}" class="al-seg-btn {{ $type === 'login' ? 'active' : '' }}" role="tab" aria-selected="{{ $type === 'login' ? 'true' : 'false' }}">
+                    <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+                    <span>Log Login &amp; Logout</span>
+                </a>
+                <a href="{{ route('admin.activity-log', ['type' => 'tambah']) }}" class="al-seg-btn {{ $type === 'tambah' ? 'active' : '' }}" role="tab" aria-selected="{{ $type === 'tambah' ? 'true' : 'false' }}">
+                    <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                    <span>Log Tambah Data</span>
+                </a>
+                <a href="{{ route('admin.activity-log', ['type' => 'ubah']) }}" class="al-seg-btn {{ $type === 'ubah' ? 'active' : '' }}" role="tab" aria-selected="{{ $type === 'ubah' ? 'true' : 'false' }}">
+                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                    <span>Log Ubah Data</span>
+                </a>
+                <a href="{{ route('admin.activity-log', ['type' => 'hapus']) }}" class="al-seg-btn {{ $type === 'hapus' ? 'active' : '' }}" role="tab" aria-selected="{{ $type === 'hapus' ? 'true' : 'false' }}">
+                    <i class="bi bi-trash3" aria-hidden="true"></i>
+                    <span>Log Hapus Data</span>
+                </a>
+                <a href="{{ route('admin.activity-log', ['type' => 'semua']) }}" class="al-seg-btn {{ $type === 'semua' ? 'active' : '' }}" role="tab" aria-selected="{{ $type === 'semua' ? 'true' : 'false' }}">
+                    <i class="bi bi-list-ul" aria-hidden="true"></i>
+                    <span>Semua Aktivitas</span>
+                </a>
+            </div>
         </div>
-    </div>
 
-    {{-- Tabs Filter --}}
-    <div class="log-tabs mb-4">
-        <a href="{{ route('admin.activity-log', ['type' => 'login']) }}" class="log-tab {{ $type === 'login' ? 'active' : '' }}">
-            <i class="bi bi-box-arrow-in-right"></i> Log Login & Logout
-        </a>
-        <a href="{{ route('admin.activity-log', ['type' => 'tambah']) }}" class="log-tab {{ $type === 'tambah' ? 'active' : '' }}">
-            <i class="bi bi-plus-circle"></i> Log Tambah Data
-        </a>
-        <a href="{{ route('admin.activity-log', ['type' => 'ubah']) }}" class="log-tab {{ $type === 'ubah' ? 'active' : '' }}">
-            <i class="bi bi-pencil-square"></i> Log Ubah Data
-        </a>
-        <a href="{{ route('admin.activity-log', ['type' => 'hapus']) }}" class="log-tab {{ $type === 'hapus' ? 'active' : '' }}">
-            <i class="bi bi-trash3"></i> Log Hapus Data
-        </a>
-        <a href="{{ route('admin.activity-log', ['type' => 'semua']) }}" class="log-tab {{ $type === 'semua' ? 'active' : '' }}">
-            <i class="bi bi-list-stars"></i> Semua Aktivitas
-        </a>
-    </div>
-
-    {{-- Tabel Log --}}
-    <div class="log-card">
+        {{-- Tabel Log --}}
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 log-table">
+            <table class="table align-middle mb-0 al-table">
                 <thead>
                     <tr>
-                        <th style="width: 190px;">Waktu</th>
-                        <th style="width: 150px;">Pengguna</th>
-                        <th>Aktivitas</th>
-                        <th style="width: 150px;">IP Address</th>
-                        <th style="width: 250px;">Device & Browser</th>
+                        <th scope="col" style="width: 170px;">Waktu</th>
+                        <th scope="col" style="width: 150px;">Pengguna</th>
+                        <th scope="col">Aktivitas</th>
+                        <th scope="col" style="width: 165px;">IP Address</th>
+                        <th scope="col" style="width: 240px;">Device &amp; Browser</th>
                     </tr>
                 </thead>
-                <tbody class="text-dark">
+                <tbody>
                     @forelse($activities as $activity)
+                        @php
+                            $activityLower = strtolower($activity->activity);
+                            $isDanger = str_contains($activityLower, 'hapus') || str_contains($activityLower, 'gagal');
+                            $isAdd = str_contains($activityLower, 'tambah') || str_contains($activityLower, 'membuat') || str_contains($activityLower, 'store') || str_contains($activityLower, 'create') || str_contains($activityLower, 'import');
+                            $isSuccess = !$isAdd && (str_contains($activityLower, 'berhasil') || str_contains($activityLower, 'sukses'));
+                            $isWarning = str_contains($activityLower, 'ubah') || str_contains($activityLower, 'perbarui') || str_contains($activityLower, 'pengaturan') || str_contains($activityLower, 'edit');
+                            $deviceLower = strtolower($activity->device ?? '');
+                        @endphp
                         <tr>
-                            <td class="text-secondary">
-                                <i class="bi bi-calendar3 me-1.5 text-muted"></i>
-                                {{ $activity->created_at->format('d M Y, H:i:s') }}
+                            <td class="tabular-nums" style="white-space: nowrap;">
+                                <div class="fw-semibold" style="color: var(--cv-ink); font-size: 0.82rem;">
+                                    {{ $activity->created_at->format('d M Y') }}
+                                </div>
+                                <div style="color: var(--cv-muted); font-size: 0.74rem;">
+                                    {{ $activity->created_at->format('H:i:s') }} WIB
+                                </div>
                             </td>
                             <td>
-                                <span class="badge bg-light text-dark border border-light-subtle rounded-pill px-2.5 py-1.5 fw-bold" style="font-size: 0.75rem;">
-                                    <i class="bi bi-person-circle text-warning me-1"></i>
-                                    {{ $activity->user ? $activity->user->username : 'System/Guest' }}
+                                <span class="al-user-pill">
+                                    <i class="bi bi-person-circle" style="color: var(--cv-yellow-ink);" aria-hidden="true"></i>
+                                    <span>{{ $activity->user ? $activity->user->username : 'System/Guest' }}</span>
                                 </span>
                             </td>
                             <td>
-                                @php
-                                    $isDanger = str_contains(strtolower($activity->activity), 'hapus') || str_contains(strtolower($activity->activity), 'gagal');
-                                    $isAdd = str_contains(strtolower($activity->activity), 'tambah') || str_contains(strtolower($activity->activity), 'membuat') || str_contains(strtolower($activity->activity), 'store') || str_contains(strtolower($activity->activity), 'create') || str_contains(strtolower($activity->activity), 'import');
-                                    $isSuccess = !$isAdd && (str_contains(strtolower($activity->activity), 'berhasil') || str_contains(strtolower($activity->activity), 'sukses'));
-                                    $isWarning = str_contains(strtolower($activity->activity), 'ubah') || str_contains(strtolower($activity->activity), 'perbarui') || str_contains(strtolower($activity->activity), 'pengaturan') || str_contains(strtolower($activity->activity), 'edit');
-                                @endphp
-                                <div class="d-flex align-items-center gap-2.5">
+                                <div class="d-flex align-items-start align-items-sm-center gap-2 flex-column flex-sm-row">
                                     @if($isDanger)
-                                        <span class="badge-soft badge-soft-danger">Hapus</span>
-                                        <span class="text-dark fw-semibold" style="font-size: 0.88rem;">{{ $activity->activity }}</span>
+                                        <span class="al-pill danger">Hapus</span>
                                     @elseif($isAdd)
-                                        <span class="badge-soft badge-soft-success">Tambah</span>
-                                        <span class="text-dark fw-semibold" style="font-size: 0.88rem;">{{ $activity->activity }}</span>
+                                        <span class="al-pill success">Tambah</span>
                                     @elseif($isSuccess)
-                                        <span class="badge-soft badge-soft-success">Sukses</span>
-                                        <span class="text-dark fw-semibold" style="font-size: 0.88rem;">{{ $activity->activity }}</span>
+                                        <span class="al-pill success">Sukses</span>
                                     @elseif($isWarning)
-                                        <span class="badge-soft badge-soft-warning">Ubah</span>
-                                        <span class="text-dark fw-semibold" style="font-size: 0.88rem;">{{ $activity->activity }}</span>
+                                        <span class="al-pill warning">Ubah</span>
                                     @else
-                                        <span class="badge-soft badge-soft-info">Info</span>
-                                        <span class="text-dark fw-semibold" style="font-size: 0.88rem;">{{ $activity->activity }}</span>
+                                        <span class="al-pill info">Info</span>
                                     @endif
+                                    <span class="fw-medium" style="color: var(--cv-ink); font-size: 0.85rem; line-height: 1.45;">
+                                        {{ $activity->activity }}
+                                    </span>
                                 </div>
                             </td>
-                            <td class="text-secondary font-monospace" style="font-size: 0.78rem;">
-                                <i class="bi bi-geo-alt me-1 text-muted"></i>
-                                {{ $activity->ip_address ?? '-' }}
+                            <td class="font-monospace tabular-nums" style="font-size: 0.78rem; color: var(--cv-ink-soft); white-space: nowrap;">
+                                <i class="bi bi-geo-alt me-1" style="color: var(--cv-muted);" aria-hidden="true"></i>{{ $activity->ip_address ?? '-' }}
                             </td>
-                            <td class="text-secondary" style="font-size: 0.8rem;">
-                                @if(str_contains(strtolower($activity->device), 'mac'))
-                                    <i class="bi bi-apple text-dark me-1" title="Mac OS"></i>
-                                @elseif(str_contains(strtolower($activity->device), 'windows'))
-                                    <i class="bi bi-windows text-info me-1" title="Windows OS"></i>
-                                @elseif(str_contains(strtolower($activity->device), 'android'))
-                                    <i class="bi bi-android text-success me-1" title="Android"></i>
-                                @elseif(str_contains(strtolower($activity->device), 'ios') || str_contains(strtolower($activity->device), 'iphone'))
-                                    <i class="bi bi-phone-fill text-dark me-1" title="iOS Device"></i>
+                            <td style="font-size: 0.8rem; color: var(--cv-ink-soft);">
+                                @if(str_contains($deviceLower, 'mac'))
+                                    <i class="bi bi-apple me-1" style="color: var(--cv-ink);" title="Mac OS" aria-hidden="true"></i>
+                                @elseif(str_contains($deviceLower, 'windows'))
+                                    <i class="bi bi-windows me-1" style="color: #0284c7;" title="Windows OS" aria-hidden="true"></i>
+                                @elseif(str_contains($deviceLower, 'android'))
+                                    <i class="bi bi-android me-1" style="color: #16a34a;" title="Android" aria-hidden="true"></i>
+                                @elseif(str_contains($deviceLower, 'ios') || str_contains($deviceLower, 'iphone'))
+                                    <i class="bi bi-phone-fill me-1" style="color: var(--cv-ink);" title="iOS Device" aria-hidden="true"></i>
                                 @else
-                                    <i class="bi bi-laptop me-1 text-muted"></i>
+                                    <i class="bi bi-laptop me-1" style="color: var(--cv-muted);" aria-hidden="true"></i>
                                 @endif
-                                {{ $activity->device ?? 'Unknown Device' }}
+                                <span>{{ $activity->device ?? 'Unknown Device' }}</span>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-5 text-center text-secondary">
+                            <td colspan="5" class="py-5 text-center">
                                 <div class="py-4">
-                                    <i class="bi bi-journal-x fs-1 text-muted mb-3 d-block"></i>
-                                    Belum ada data log aktivitas terekam.
+                                    <i class="bi bi-journal-x d-block mb-2" style="font-size: 2rem; color: var(--cv-muted);" aria-hidden="true"></i>
+                                    <div class="fw-bold mb-1" style="color: var(--cv-ink); font-size: 0.92rem;">Belum Ada Log Aktivitas</div>
+                                    <div style="color: var(--cv-muted); font-size: 0.82rem;">Belum ada data aktivitas yang terekam pada kategori ini.</div>
                                 </div>
                             </td>
                         </tr>
@@ -228,13 +138,13 @@
                 </tbody>
             </table>
         </div>
-        
+
         {{-- Pagination --}}
         @if($activities->hasPages())
-            <div class="card-footer bg-white border-0 py-3.5 px-4 border-top border-light">
+            <div class="px-3 px-md-4 py-3" style="border-top: 1px solid var(--cv-border); background: var(--cv-surface);">
                 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
-                    <div class="text-secondary small">
-                        Menampilkan {{ $activities->firstItem() }} sampai {{ $activities->lastItem() }} dari {{ $activities->total() }} entri log
+                    <div class="small tabular-nums" style="color: var(--cv-muted);">
+                        Menampilkan {{ $activities->firstItem() }}–{{ $activities->lastItem() }} dari {{ $activities->total() }} entri log
                     </div>
                     <div>
                         {{ $activities->links('pagination::bootstrap-5') }}
@@ -242,6 +152,144 @@
                 </div>
             </div>
         @endif
-    </div>
+    </section>
 </div>
+
+<style>
+    .al-btn-danger {
+        height: 38px;
+        background: transparent;
+        color: #dc2626;
+        border: 1px solid rgba(220, 38, 38, 0.35);
+        font-size: 0.82rem;
+        transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .al-btn-danger:hover {
+        background: #dc2626;
+        color: #ffffff;
+        border-color: #dc2626;
+    }
+    html[data-theme="dark"] .al-btn-danger {
+        color: #fca5a5;
+        border-color: rgba(248, 113, 113, 0.35);
+        background: rgba(220, 38, 38, 0.1);
+    }
+    html[data-theme="dark"] .al-btn-danger:hover {
+        background: #dc2626;
+        color: #ffffff;
+        border-color: #dc2626;
+    }
+
+    .al-segmented {
+        display: inline-flex;
+        flex-wrap: nowrap;
+        max-width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 3px;
+        background: var(--cv-surface-muted);
+        border: 1px solid var(--cv-border);
+        border-radius: 10px;
+        gap: 2px;
+    }
+    .al-segmented::-webkit-scrollbar { display: none; }
+    .al-seg-btn {
+        border: 0;
+        background: transparent;
+        color: var(--cv-muted);
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 7px 13px;
+        border-radius: 7px;
+        white-space: nowrap;
+        text-decoration: none !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .al-seg-btn:hover {
+        color: var(--cv-ink);
+    }
+    .al-seg-btn.active {
+        background: var(--cv-surface);
+        color: var(--cv-ink);
+        font-weight: 700;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    html[data-theme="dark"] .al-seg-btn.active {
+        background: var(--cv-yellow);
+        color: #14171d;
+    }
+
+    .al-table thead th {
+        background: var(--cv-surface-muted);
+        color: var(--cv-ink-soft);
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--cv-border);
+        white-space: nowrap;
+    }
+    .al-table tbody td {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--cv-border);
+        font-size: 0.84rem;
+        vertical-align: middle;
+        background: transparent;
+    }
+    .al-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+    .al-table tbody tr:hover td {
+        background: rgba(148, 163, 184, 0.05);
+    }
+
+    .al-user-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--cv-surface-muted);
+        border: 1px solid var(--cv-border-strong);
+        color: var(--cv-ink);
+        font-size: 0.76rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .al-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 66px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .al-pill.danger {
+        background: #dc2626;
+        color: #ffffff;
+    }
+    .al-pill.success {
+        background: #15803d;
+        color: #ffffff;
+    }
+    .al-pill.warning {
+        background: #d97706;
+        color: #ffffff;
+    }
+    .al-pill.info {
+        background: #0e7490;
+        color: #ffffff;
+    }
+</style>
 @endsection
