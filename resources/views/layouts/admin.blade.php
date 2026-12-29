@@ -45,19 +45,19 @@
     <style>
         :root {
             --cv-font: 'Satoshi', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-            --cv-bg: #e9ecf1;
-            --cv-shell: #f4f6f9;
-            --cv-surface: #f8f9fb;
-            --cv-surface-muted: #f1f3f7;
-            --cv-border: #dbe0e8;
-            --cv-border-strong: #c8d0dc;
-            --cv-ink: #1e293b;
-            --cv-ink-soft: #334155;
-            --cv-muted: #526071; /* WCAG AA > 5:1 on soft surface */
+            --cv-bg: #f6f7fb;
+            --cv-shell: #ebedf3;
+            --cv-surface: #ffffff;
+            --cv-surface-muted: #f2f4f8;
+            --cv-border: #e3e6ee;
+            --cv-border-strong: #d0d5e0;
+            --cv-ink: #1d1e2c;
+            --cv-ink-soft: #3a3d4e;
+            --cv-muted: #5f6478; /* WCAG AA > 5:1 */
             --cv-yellow: #f2c438;
             --cv-yellow-hover: #e3b429;
             --cv-yellow-soft: #f7eed0;
-            --cv-yellow-tint: #f4f0e1;
+            --cv-yellow-tint: #f8f5e9;
             --cv-yellow-ink: #5c4308; /* High-contrast amber text */
             --cv-teal: #0891b2;
             --cv-teal-soft: #ecfeff;
@@ -71,6 +71,69 @@
             --cv-radius: 16px;
             --cv-shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
             --cv-shadow-md: 0 8px 24px -12px rgba(17, 24, 39, 0.12);
+        }
+
+        /* Global Crisp Neutral Table Headers & Solid Status Badges (hPanel-inspired) */
+        .sn-table thead th,
+        .ds-table thead th,
+        .td-table thead th,
+        .fn-table thead th,
+        .cv-table thead th {
+            background: var(--cv-surface-muted) !important;
+            color: var(--cv-ink-soft) !important;
+            border-bottom: 1px solid var(--cv-border) !important;
+        }
+        .sidebar-footer .nav-link-logout {
+            background: #ffffff;
+            border: 1px solid var(--cv-border);
+            color: #dc2626 !important;
+        }
+        .sidebar-footer .nav-link-logout:hover {
+            background: #dc2626 !important;
+            border-color: #dc2626 !important;
+            color: #ffffff !important;
+        }
+        .sn-pill.active,
+        .cv-status-pill.ongoing {
+            background: #eab308 !important;
+            color: #1d1e2c !important;
+            border: 0 !important;
+        }
+        .sn-pill.open,
+        .ds-pill.paid,
+        .td-pill.paid,
+        .fn-pill.income,
+        .cv-status-pill.paid,
+        .nt-status.saved,
+        .sm-role-chip.filled {
+            background: #15803d !important;
+            color: #ffffff !important;
+            border: 0 !important;
+        }
+        .sn-pill.closed,
+        .ds-pill.dup,
+        .fn-pill.expense,
+        .nt-status.error {
+            background: #dc2626 !important;
+            color: #ffffff !important;
+            border: 0 !important;
+        }
+        .ds-pill.pending,
+        .td-pill.pending,
+        .nt-status.saving {
+            background: #d97706 !important;
+            color: #ffffff !important;
+            border: 0 !important;
+        }
+        .ds-pill.loyal,
+        .td-pill.loyal {
+            background: #1d4ed8 !important;
+            color: #ffffff !important;
+            border: 0 !important;
+        }
+        .cv-trend-pill.positive {
+            background: #15803d !important;
+            color: #ffffff !important;
         }
 
         /* Curated Neutral Graphite Dark Mode */
@@ -635,12 +698,13 @@
         .mobile-nav .nav-link.active {
             color: var(--cv-ink) !important;
             font-weight: 700;
-            background: linear-gradient(90deg, #fef9c3 0%, #fffbeb 72%, #ffffff 100%) !important;
-            border-color: #fde68a !important;
+            background: #ffffff !important;
+            border-color: var(--cv-border) !important;
+            box-shadow: 0 1px 3px rgba(29, 30, 44, 0.06);
         }
         .sidebar-nav .nav-link.active i,
         .mobile-nav .nav-link.active i {
-            color: var(--cv-yellow-ink) !important;
+            color: var(--cv-ink) !important;
         }
 
         .sidebar-nav .nav-link.backup-link,
