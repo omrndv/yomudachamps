@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Kebijakan Privasi - Yomuda Championship')
+@section('meta_description', 'Kebijakan privasi, keamanan data peserta, dan ketentuan pengembalian dana (refund policy) resmi Yomuda Championship.')
 
 @push('styles')
 <style>

@@ -170,17 +170,21 @@
         }
 
         .brand-icon {
-            width: 34px;
-            height: 34px;
+            width: 38px;
+            height: 38px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            background: var(--cv-ink);
-            color: #fef08a;
             border-radius: 10px;
-            font-size: 1.05rem;
-            box-shadow: 0 4px 10px rgba(17, 24, 39, 0.14);
+            overflow: hidden;
+        }
+
+        .brand-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
         }
 
         .brand-badge {
@@ -199,11 +203,15 @@
             min-height: 0;
             display: flex;
             flex-direction: column;
+            flex-wrap: nowrap !important;
             overflow-y: auto;
             overflow-x: hidden;
             padding: 16px 12px;
             scrollbar-width: thin;
             scrollbar-color: #cbd5e1 transparent;
+        }
+        .sidebar-nav > * {
+            flex-shrink: 0;
         }
         .sidebar-nav::-webkit-scrollbar {
             width: 4px;
@@ -580,10 +588,10 @@
         <div class="container-fluid p-0">
             <a href="{{ route('admin.dashboard.home') }}" class="d-flex align-items-center gap-2 text-decoration-none">
                 <span class="brand-icon" aria-hidden="true">
-                    <i class="bi bi-lightning-charge-fill"></i>
+                    <img src="{{ asset('images/logo-yomuda.png') }}" alt="">
                 </span>
                 <span class="fw-bold m-0" style="font-size: 1.05rem; color: var(--cv-ink); letter-spacing: -0.02em;">
-                    YOMUDA <span class="brand-badge ms-1">ADM</span>
+                    YOMUDA
                 </span>
             </a>
             <button class="btn border-0 p-1 topbar-icon-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMobile" aria-controls="sidebarMobile" aria-label="Buka menu navigasi">
@@ -601,11 +609,10 @@
         <div class="sidebar-header">
             <a href="{{ route('admin.dashboard.home') }}" class="sidebar-brand" aria-label="Yomuda Admin Dashboard">
                 <span class="brand-icon" aria-hidden="true">
-                    <i class="bi bi-lightning-charge-fill"></i>
+                    <img src="{{ asset('images/logo-yomuda.png') }}" alt="">
                 </span>
                 <span class="sidebar-brand-text d-inline-flex align-items-center gap-2">
                     <span>YOMUDA</span>
-                    <span class="brand-badge">ADM</span>
                 </span>
             </a>
         </div>
@@ -765,9 +772,6 @@
                 <div class="min-w-0 flex-grow-1 text-truncate">
                     <div class="fw-bold small text-truncate d-flex align-items-center gap-1" style="font-size: 0.82rem; color: var(--cv-ink);" title="{{ Auth::user()->name }}">
                         <span class="text-truncate">{{ Auth::user()->name }}</span>
-                        @if(Auth::user()->role === 'superadmin')
-                            <span class="brand-badge">SA</span>
-                        @endif
                     </div>
                     <div class="text-truncate" style="font-size: 0.7rem; color: var(--cv-muted);" title="{{ Auth::user()->email ?? ('@' . Auth::user()->username) }}">
                         {{ Auth::user()->email ?? ('@' . Auth::user()->username) }}
@@ -793,11 +797,6 @@
         </div>
 
         <div class="d-flex align-items-center gap-2">
-            <span class="d-none d-xl-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill" style="background: var(--cv-emerald-soft); color: var(--cv-emerald); font-size: 0.78rem; font-weight: 700;">
-                <span class="rounded-circle" style="width: 7px; height: 7px; background: var(--cv-emerald);" aria-hidden="true"></span>
-                Sistem Aktif
-            </span>
-
             @if(Auth::check() && Auth::user()->hasPermission('gateway_notifications'))
             <a href="{{ route('admin.settings.gateway_notifications') }}" class="topbar-icon-btn" title="Notifikasi Gateway" aria-label="Buka Notifikasi Gateway">
                 <i class="bi bi-bell" aria-hidden="true"></i>
@@ -831,9 +830,9 @@
         <div class="offcanvas-header p-3 px-4" style="border-bottom: 1px solid var(--cv-border);">
             <div class="d-flex align-items-center gap-2">
                 <span class="brand-icon" aria-hidden="true">
-                    <i class="bi bi-lightning-charge-fill"></i>
+                    <img src="{{ asset('images/logo-yomuda.png') }}" alt="">
                 </span>
-                <h2 class="offcanvas-title fw-bold m-0" id="sidebarMobileLabel" style="font-size: 1.05rem; color: var(--cv-ink);">YOMUDA <span class="brand-badge ms-1">ADM</span></h2>
+                <h2 class="offcanvas-title fw-bold m-0" id="sidebarMobileLabel" style="font-size: 1.05rem; color: var(--cv-ink);">YOMUDA</h2>
             </div>
             <button type="button" class="btn-close shadow-none" data-bs-dismiss="offcanvas" aria-label="Tutup menu navigasi"></button>
         </div>

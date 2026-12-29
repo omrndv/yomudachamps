@@ -6,6 +6,8 @@
     <title>Yomuda Championship - {{ $season->name }}</title>
     
     
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -28,7 +30,7 @@
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Satoshi', 'Plus Jakarta Sans', sans-serif;
             background-color: var(--bg-dark);
             color: var(--text-light);
             min-height: 100vh;
@@ -37,10 +39,17 @@
             justify-content: center;
             align-items: center;
             overflow-x: hidden;
-            background-image: 
-                radial-gradient(circle at 10% 20%, rgba(255, 122, 0, 0.05) 0%, transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(255, 122, 0, 0.05) 0%, transparent 40%);
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(255, 122, 0, 0.04) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(255, 122, 0, 0.04) 0%, transparent 40%);
             padding: 24px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
         }
 
         @keyframes fadeInUp {
@@ -90,19 +99,31 @@
         }
 
         .season-poster-wrap {
-            width: 88px;
-            height: 88px;
-            border-radius: 22px;
-            background: linear-gradient(135deg, rgba(255,122,0,0.2), rgba(255,122,0,0.05));
-            border: 2px solid rgba(255,122,0,0.35);
-            box-shadow: 0 0 24px rgba(255,122,0,0.25), 0 8px 16px rgba(0,0,0,0.3);
+            width: 84px;
+            height: 84px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2.4rem;
-            color: var(--accent-orange);
-            filter: drop-shadow(0 0 10px rgba(255,122,0,0.5));
+            padding: 10px;
             margin: 0 auto 18px auto;
+        }
+        .season-poster-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+        .season-status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            display: inline-block;
+            margin-right: 6px;
+            vertical-align: middle;
         }
 
         .season-stats-bar {
@@ -348,29 +369,13 @@
             transform: translateY(-1px);
         }
 
-        @keyframes pulse-yellow-border {
-            0% {
-                border-color: rgba(255, 193, 7, 0.25);
-                box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.2);
-            }
-            70% {
-                border-color: rgba(255, 193, 7, 0.8);
-                box-shadow: 0 0 12px 4px rgba(255, 193, 7, 0.25);
-            }
-            100% {
-                border-color: rgba(255, 193, 7, 0.25);
-                box-shadow: 0 0 0 0 rgba(255, 193, 7, 0);
-            }
-        }
         .menu-item-cta {
-            border-color: rgba(255, 193, 7, 0.4) !important;
-            background-color: rgba(255, 193, 7, 0.05) !important;
-            animation: pulse-yellow-border 2s infinite;
+            border-color: rgba(250, 204, 21, 0.45) !important;
+            background-color: rgba(250, 204, 21, 0.06) !important;
         }
         .menu-item-cta:hover {
-            background-color: rgba(255, 193, 7, 0.1) !important;
-            border-color: #ffc107 !important;
-            box-shadow: 0 0 20px rgba(255, 193, 7, 0.4) !important;
+            background-color: rgba(250, 204, 21, 0.12) !important;
+            border-color: rgba(250, 204, 21, 0.8) !important;
             transform: translateY(-2px);
         }
         /* Floating Live Chat Widget CSS */
@@ -379,7 +384,7 @@
             bottom: 24px;
             right: 24px;
             z-index: 1050;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Satoshi', 'Plus Jakarta Sans', sans-serif;
         }
 
         .chat-toggle-btn {
@@ -613,27 +618,27 @@
     <div class="landing-container">
 
         <div class="season-card">
-        {{-- Trophy Icon --}}
+        {{-- Brand Logo --}}
             <div class="season-poster-wrap">
-                <i class="bi bi-trophy-fill"></i>
+                <img src="{{ asset('images/logo-yomuda.png') }}" alt="Logo Yomuda Championship">
             </div>
 
             <h1 class="season-title">{{ $season->name }}</h1>
             @php
                 $statusMap = [
-                    'active'     => ['label' => '⚡ Berlangsung', 'color' => 'rgba(255,122,0,0.1)', 'border' => 'rgba(255,122,0,0.3)', 'text' => 'var(--accent-orange)'],
-                    'ACTIVE'     => ['label' => '⚡ Berlangsung', 'color' => 'rgba(255,122,0,0.1)', 'border' => 'rgba(255,122,0,0.3)', 'text' => 'var(--accent-orange)'],
-                    'completed'  => ['label' => '✅ Selesai',     'color' => 'rgba(16,185,129,0.1)', 'border' => 'rgba(16,185,129,0.3)', 'text' => '#10b981'],
-                    'COMPLETED'  => ['label' => '✅ Selesai',     'color' => 'rgba(16,185,129,0.1)', 'border' => 'rgba(16,185,129,0.3)', 'text' => '#10b981'],
-                    'upcoming'   => ['label' => '🕐 Segera Mulai','color' => 'rgba(99,102,241,0.1)', 'border' => 'rgba(99,102,241,0.3)', 'text' => '#818cf8'],
-                    'UPCOMING'   => ['label' => '🕐 Segera Mulai','color' => 'rgba(99,102,241,0.1)', 'border' => 'rgba(99,102,241,0.3)', 'text' => '#818cf8'],
+                    'active'     => ['label' => 'Berlangsung',  'color' => 'rgba(255,122,0,0.1)', 'border' => 'rgba(255,122,0,0.3)', 'text' => 'var(--accent-orange)'],
+                    'ACTIVE'     => ['label' => 'Berlangsung',  'color' => 'rgba(255,122,0,0.1)', 'border' => 'rgba(255,122,0,0.3)', 'text' => 'var(--accent-orange)'],
+                    'completed'  => ['label' => 'Selesai',      'color' => 'rgba(16,185,129,0.1)', 'border' => 'rgba(16,185,129,0.3)', 'text' => '#10b981'],
+                    'COMPLETED'  => ['label' => 'Selesai',      'color' => 'rgba(16,185,129,0.1)', 'border' => 'rgba(16,185,129,0.3)', 'text' => '#10b981'],
+                    'upcoming'   => ['label' => 'Segera Mulai', 'color' => 'rgba(99,102,241,0.1)', 'border' => 'rgba(99,102,241,0.3)', 'text' => '#818cf8'],
+                    'UPCOMING'   => ['label' => 'Segera Mulai', 'color' => 'rgba(99,102,241,0.1)', 'border' => 'rgba(99,102,241,0.3)', 'text' => '#818cf8'],
                 ];
                 $rawStatus = $season->status ?? 'active';
                 $st = $statusMap[$rawStatus] ?? ['label' => strtoupper($rawStatus), 'color' => 'rgba(255,122,0,0.1)', 'border' => 'rgba(255,122,0,0.2)', 'text' => 'var(--accent-orange)'];
                 $teamCount = $season->teams()->count();
                 $roundCount = $rounds->count();
             @endphp
-            <span class="season-badge" style="background-color: {{ $st['color'] }}; border-color: {{ $st['border'] }}; color: {{ $st['text'] }};">{{ $st['label'] }}</span>
+            <span class="season-badge d-inline-flex align-items-center" style="background-color: {{ $st['color'] }}; border-color: {{ $st['border'] }}; color: {{ $st['text'] }};"><span class="season-status-dot" aria-hidden="true"></span>{{ $st['label'] }}</span>
 
 
             <div class="menu-list">
@@ -706,30 +711,30 @@
                     @else
                         
                         <div class="bg-dark p-3 rounded-4 border border-secondary border-opacity-25 text-start" style="white-space: pre-line; font-size: 0.82rem; line-height: 1.5;">
-                            📢 <strong>JADWAL TURNAMEN ML</strong>
+                            <strong>JADWAL TURNAMEN ML</strong>
 
-                            🗓️ <strong>Mulai:</strong> 20.00 WIB
+                            <strong>Mulai:</strong> 20.00 WIB
 
-                            ⏰ <strong>Waktu Main:</strong>
-                            Babak 1 → 20.00 – 20.40
-                            Babak 2 → 20.40 – 21.15
-                            Babak 3 → 21.15 – 21.50
-                            Babak 4 → 21.50 – 22.20
-                            Babak 5 → 22.20 – 22.50
-                            Semifinal → 22.50 – 23.20
-                            Bronze (BO1) & Final (BO3) → 23.20 – Selesai
+                            <strong>Waktu Main:</strong>
+                            Babak 1 – 20.00 s/d 20.40
+                            Babak 2 – 20.40 s/d 21.15
+                            Babak 3 – 21.15 s/d 21.50
+                            Babak 4 – 21.50 s/d 22.20
+                            Babak 5 – 22.20 s/d 22.50
+                            Semifinal – 22.50 s/d 23.20
+                            Bronze (BO1) &amp; Final (BO3) – 23.20 s/d Selesai
 
-                            🗡️ <strong>Format Match:</strong>
+                            <strong>Format Match:</strong>
                             Babak 1 – Bronze: Draft Pick | BO1
                             Final: Draft Pick | BO3
 
-                            ⚠️ <strong>Aturan Waktu:</strong>
+                            <strong>Aturan Waktu:</strong>
                             Toleransi telat 10 menit tiap babak
                             Babak 1 toleransi 15 menit
-                            Lawan telat → SS lobby (JAM HARUS TERLIHAT)
-                            Lewat toleransi → WO / Diskualifikasi
+                            Lawan telat: SS lobby (jam harus terlihat)
+                            Lewat toleransi: WO / Diskualifikasi
 
-                            📺 Babak 4 - Final LIVE Streaming
+                            Babak 4 - Final LIVE Streaming
                         </div>
                     @endif
                 </div>
@@ -932,7 +937,7 @@
     
     
     <div class="chat-widget-wrapper" id="chatWidget">
-        <button class="chat-toggle-btn shadow-lg" id="btnChatToggle">
+        <button class="chat-toggle-btn shadow-lg" id="btnChatToggle" aria-label="Buka live chat admin">
             <i class="bi bi-chat-left-text-fill"></i>
             <span class="chat-badge" id="chatUnreadCount" style="display: none;">0</span>
         </button>
@@ -975,7 +980,7 @@
                 </div>
             </div>
             <div style="padding: 12px; display: flex; justify-content: center; align-items: center; overflow: auto;">
-                <img id="publicChatImageModalTarget" src="" style="max-height: 75vh; max-width: 85vw; object-fit: contain; border-radius: 6px;">
+                <img id="publicChatImageModalTarget" src="" alt="Preview lampiran chat" style="max-height: 75vh; max-width: 85vw; object-fit: contain; border-radius: 6px;">
             </div>
         </div>
     </div>
@@ -1144,7 +1149,7 @@
                 }
                 if (msg.message.startsWith('[IMAGE]:')) {
                     const imgUrl = msg.message.substring(8);
-                    bubble.innerHTML = `<img src="${imgUrl}" class="img-fluid rounded-3 my-1" style="max-height: 140px; cursor: pointer; display: block; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15);" onclick="openPublicChatImage('${imgUrl}')" onload="scrollChatToBottom()">`;
+                    bubble.innerHTML = `<img src="${imgUrl}" alt="Lampiran gambar chat" class="img-fluid rounded-3 my-1" style="max-height: 140px; cursor: pointer; display: block; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15);" onclick="openPublicChatImage('${imgUrl}')" onload="scrollChatToBottom()">`;
                 } else {
                     bubble.textContent = msg.message;
                 }

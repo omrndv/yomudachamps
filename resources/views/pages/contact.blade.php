@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Kontak Kami - Yomuda Championship')
+@section('title', 'Hubungi Kami - Yomuda Championship')
+@section('meta_description', 'Butuh bantuan pendaftaran atau pembayaran turnamen Yomuda Championship? Hubungi admin resmi kami melalui WhatsApp atau email.')
 
 @push('styles')
 <style>

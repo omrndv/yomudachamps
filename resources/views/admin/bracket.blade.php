@@ -111,131 +111,129 @@
         color: #16a34a !important;
     }
 </style>
-<div class="container-fluid py-4" style="background-color: #f8fafc; min-height: 100vh;">
+<div class="container-fluid p-0">
     {{-- Breadcrumb & Header --}}
-    <div class="row mb-4">
-        <div class="col-12">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-2" style="font-size: 0.85rem;">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.seasons') }}" class="text-decoration-none text-warning fw-semibold">Daftar Season</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard', $season->id) }}" class="text-decoration-none text-warning fw-semibold">{{ $season->name }}</a></li>
-                    <li class="breadcrumb-item active text-secondary" aria-current="page">Kelola Bagan</li>
-                </ol>
-            </nav>
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                <div>
-                    <h2 class="fw-bold text-dark m-0" style="font-size: 1.75rem; letter-spacing: -0.5px;">
-                        Kelola Bagan Turnamen <span class="text-warning">{{ $season->name }}</span>
-                    </h2>
-                    <p class="text-secondary small mb-0 mt-1 d-flex align-items-center flex-wrap gap-2">
-                        <span>Atur jadwal serentak per babak, geser (drag & drop) posisi tim di Babak 1, dan edit skor.</span>
-                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 d-inline-flex align-items-center gap-1.5" style="font-size: 0.58rem; font-weight: 700;">
-                            <span class="pulse-dot-admin"></span> LIVE SYNC ACTIVE
+    <div class="mb-4">
+        <nav aria-label="breadcrumb" class="mb-2">
+            <ol class="breadcrumb mb-0" style="font-size: 0.8rem;">
+                <li class="breadcrumb-item"><a href="{{ route('admin.seasons') }}" class="text-decoration-none fw-semibold" style="color: var(--cv-muted);">Daftar Season</a></li>
+                <li class="breadcrumb-item"><a href="{{ route('admin.dashboard', $season->id) }}" class="text-decoration-none fw-semibold" style="color: var(--cv-muted);">{{ $season->name }}</a></li>
+                <li class="breadcrumb-item active fw-semibold" style="color: var(--cv-ink);" aria-current="page">Kelola Bagan</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <h1 class="fw-bold m-0" style="font-size: 1.6rem; letter-spacing: -0.025em; color: var(--cv-ink);">
+                        Bagan {{ $season->name }}
+                    </h1>
+                    @if($season->is_bracket_locked)
+                        <span class="badge rounded-pill px-2.5 py-1 d-inline-flex align-items-center gap-1" style="background: var(--cv-ink); color: #fef08a; font-size: 0.68rem; font-weight: 700;">
+                            <i class="bi bi-lock-fill" aria-hidden="true"></i> Terkunci
                         </span>
-                        @if($season->is_bracket_locked)
-                            <span class="badge bg-dark text-warning border border-warning border-opacity-50 rounded-pill px-2.5 py-1 d-inline-flex align-items-center gap-1" style="font-size: 0.62rem; font-weight: 700;">
-                                <i class="bi bi-lock-fill"></i> TERKUNCI
+                    @endif
+                </div>
+                <p class="mb-2" style="font-size: 0.875rem; color: var(--cv-muted);">
+                    Atur jadwal per babak, drag &amp; drop posisi tim di Babak 1, dan kelola skor.
+                </p>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="form-check form-switch m-0 p-0 d-flex align-items-center gap-2">
+                        <input class="form-check-input m-0" type="checkbox" role="switch" id="toggleBracketVisibility" {{ $season->is_bracket_visible ? 'checked' : '' }} style="width: 2.6em; height: 1.35em; cursor: pointer;">
+                        <label class="form-check-label fw-semibold m-0 d-inline-flex align-items-center gap-1" for="toggleBracketVisibility" style="font-size: 0.78rem; cursor: pointer;">
+                            <span id="bracketVisibilityLabel" class="{{ $season->is_bracket_visible ? 'text-success' : 'text-danger' }}">
+                                <i class="bi {{ $season->is_bracket_visible ? 'bi-eye-fill text-success' : 'bi-eye-slash-fill text-danger' }} me-1"></i>
+                                {{ $season->is_bracket_visible ? 'Bracket Terlihat oleh Peserta' : 'Bracket Tersembunyi dari Peserta' }}
                             </span>
-                        @endif
-                    </p>
-                    <div class="mt-2 d-flex align-items-center gap-2">
-                        <div class="form-check form-switch m-0 p-0 d-flex align-items-center gap-2">
-                            <input class="form-check-input m-0" type="checkbox" role="switch" id="toggleBracketVisibility" {{ $season->is_bracket_visible ? 'checked' : '' }} style="width: 2.8em; height: 1.4em; cursor: pointer;">
-                            <label class="form-check-label fw-bold m-0 d-inline-flex align-items-center gap-1.5" for="toggleBracketVisibility" style="font-size: 0.72rem; cursor: pointer;">
-                                <span id="bracketVisibilityLabel" class="{{ $season->is_bracket_visible ? 'text-success' : 'text-danger' }}">
-                                    <i class="bi {{ $season->is_bracket_visible ? 'bi-eye-fill text-success' : 'bi-eye-slash-fill text-danger' }} me-1"></i>
-                                    {{ $season->is_bracket_visible ? 'Bracket Terlihat oleh Peserta' : 'Bracket Tersembunyi dari Peserta' }}
-                                </span>
-                            </label>
-                        </div>
+                        </label>
                     </div>
                 </div>
-                <div class="d-flex flex-wrap gap-2 justify-content-md-end align-items-center">
-                    {{-- Undo / Redo History Controls --}}
-                    <div class="btn-group shadow-sm rounded-pill" role="group" aria-label="Riwayat Undo Redo Bagan">
-                        <button type="button" class="btn btn-outline-secondary btn-sm px-2.5 fw-bold rounded-start-pill opacity-50" id="btnBracketUndo" onclick="triggerBracketUndo()" disabled title="Undo aksi terakhir">
-                            <i class="bi bi-arrow-counterclockwise"></i>
-                        </button>
-                        <button type="button" class="btn btn-outline-secondary btn-sm px-2.5 fw-bold rounded-end-pill opacity-50" id="btnBracketRedo" onclick="triggerBracketRedo()" disabled title="Redo aksi">
-                            <i class="bi bi-arrow-clockwise"></i>
-                        </button>
-                    </div>
+            </div>
 
-                    {{-- Priority 1: Yang Paling Sering Dipencet (Live Chat, Laporan Laga, Laga Belum Selesai) --}}
-                    <button type="button" class="btn btn-primary btn-sm px-3 fw-bold rounded-pill shadow-sm text-nowrap position-relative" data-bs-toggle="offcanvas" data-bs-target="#offcanvasAdminLiveChat" aria-controls="offcanvasAdminLiveChat">
-                        <i class="bi bi-chat-left-dots-fill me-1"></i> Live Chat 
-                        <span class="badge bg-danger ms-1" id="adminGlobalUnreadBadge" style="display: none; font-size: 0.6rem; padding: 3px 6px;">0</span>
+            <div class="d-flex flex-wrap gap-2 justify-content-md-end align-items-center">
+                {{-- Undo / Redo History Controls --}}
+                <div class="btn-group rounded-3" role="group" aria-label="Riwayat Undo Redo Bagan">
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-2.5 fw-bold rounded-start-3 opacity-50" style="height: 36px;" id="btnBracketUndo" onclick="triggerBracketUndo()" disabled title="Undo aksi terakhir">
+                        <i class="bi bi-arrow-counterclockwise"></i>
                     </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-2.5 fw-bold rounded-end-3 opacity-50" style="height: 36px;" id="btnBracketRedo" onclick="triggerBracketRedo()" disabled title="Redo aksi">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                </div>
 
-                    <a href="{{ route('admin.season.match-reports', $season->id) }}" class="btn btn-outline-primary btn-sm px-3 fw-bold rounded-pill shadow-sm text-nowrap">
-                        <i class="bi bi-file-earmark-medical-fill me-1"></i> Laporan Laga
-                    </a>
+                {{-- Priority 1: Live Chat, Laporan Laga, Laga Belum Selesai --}}
+                <button type="button" class="btn btn-sm px-3 fw-bold rounded-3 text-nowrap position-relative d-inline-flex align-items-center gap-1" style="height: 36px; background: var(--cv-yellow); color: var(--cv-ink); border: 1px solid #eab308; font-size: 0.8rem;" data-bs-toggle="offcanvas" data-bs-target="#offcanvasAdminLiveChat" aria-controls="offcanvasAdminLiveChat">
+                    <i class="bi bi-chat-left-dots" aria-hidden="true"></i> Live Chat
+                    <span class="badge bg-danger ms-1" id="adminGlobalUnreadBadge" style="display: none; font-size: 0.62rem; padding: 2px 6px;">0</span>
+                </button>
 
-                    @if($brackets->count() > 0)
-                        @php
-                            $unfinishedCount = $brackets->filter(fn($b) => $b->status !== 'finished' && $b->team1_id && $b->team2_id)->count();
-                        @endphp
-                        <button type="button" class="btn btn-outline-danger btn-sm px-3 fw-bold rounded-pill shadow-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#modalUnfinishedMatches">
-                            <i class="bi bi-exclamation-triangle-fill me-1"></i> Laga Belum Selesai 
-                            <span class="badge bg-danger text-white ms-1 rounded-pill">{{ $unfinishedCount }}</span>
-                        </button>
-                    @endif
+                <a href="{{ route('admin.season.match-reports', $season->id) }}" class="btn btn-outline-secondary btn-sm px-3 fw-semibold rounded-3 text-nowrap d-inline-flex align-items-center gap-1" style="height: 36px; font-size: 0.8rem;">
+                    <i class="bi bi-file-earmark-text" aria-hidden="true"></i> Laporan Laga
+                </a>
 
-                    {{-- Priority 2: Sering Dilihat Berikutnya (Lihat Halaman User, Detail Slot YMD) --}}
-                    <a href="{{ route('public.season.landing', \App\Http\Controllers\BracketController::encodeId($season->id)) }}" target="_blank" class="btn btn-outline-secondary btn-sm px-3 fw-bold rounded-pill shadow-sm text-nowrap" title="Buka bagan yang dilihat peserta">
-                        <i class="bi bi-box-arrow-up-right me-1"></i> Halaman Peserta
-                    </a>
+                @if($brackets->count() > 0)
+                    @php
+                        $unfinishedCount = $brackets->filter(fn($b) => $b->status !== 'finished' && $b->team1_id && $b->team2_id)->count();
+                    @endphp
+                    <button type="button" class="btn btn-outline-danger btn-sm px-3 fw-semibold rounded-3 text-nowrap d-inline-flex align-items-center gap-1" style="height: 36px; font-size: 0.8rem;" data-bs-toggle="modal" data-bs-target="#modalUnfinishedMatches">
+                        <i class="bi bi-exclamation-circle" aria-hidden="true"></i> Belum Selesai
+                        <span class="badge bg-danger text-white ms-1 rounded-pill tabular-nums">{{ $unfinishedCount }}</span>
+                    </button>
+                @endif
 
-                    @if($brackets->count() > 0)
-                        <button type="button" class="btn btn-outline-warning text-dark btn-sm px-3 fw-bold rounded-pill shadow-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#modalYmdSlots">
-                            <i class="bi bi-tag-fill text-warning me-1"></i> Slot YMD
-                        </button>
-                    @endif
+                {{-- Priority 2: Halaman Peserta, Slot YMD --}}
+                <a href="{{ route('public.season.landing', \App\Http\Controllers\BracketController::encodeId($season->id)) }}" target="_blank" class="btn btn-outline-secondary btn-sm px-3 fw-semibold rounded-3 text-nowrap d-inline-flex align-items-center gap-1" style="height: 36px; font-size: 0.8rem;" title="Buka bagan yang dilihat peserta">
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Peserta
+                </a>
 
-                    {{-- Priority 3: Menu Alat & Aksi Lainnya (Dropdown) --}}
-                    <div class="dropdown">
-                        <button class="btn btn-light border btn-sm px-3 fw-bold rounded-pill shadow-sm text-nowrap dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-gear-fill me-1 text-secondary"></i> Opsi & Alat
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 p-2" style="font-size: 0.82rem; min-width: 230px;">
-                            @if($brackets->count() > 0)
-                                {{-- Kunci / Buka Kunci Bagan didalam dropdown --}}
-                                <li>
-                                    <button type="button" class="dropdown-item rounded-2 py-2 fw-bold {{ $season->is_bracket_locked ? 'text-warning' : 'text-success' }}" id="btnToggleBracketLock" onclick="toggleBracketLockAction()">
-                                        <i class="bi {{ $season->is_bracket_locked ? 'bi-unlock-fill' : 'bi-lock-fill' }} me-2"></i>
-                                        <span id="btnBracketLockText">{{ $season->is_bracket_locked ? 'Buka Kunci Bagan' : 'Kunci Bagan (Selesai)' }}</span>
-                                    </button>
-                                </li>
-                                <li><hr class="dropdown-divider my-1"></li>
-                                <li>
-                                    <button class="dropdown-item rounded-2 py-2 fw-semibold" type="button" data-bs-toggle="modal" data-bs-target="#modalShareTemplates">
-                                        <i class="bi bi-share-fill text-success me-2"></i> Teks Share WhatsApp
-                                    </button>
-                                </li>
-                            @endif
+                @if($brackets->count() > 0)
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-3 fw-semibold rounded-3 text-nowrap d-inline-flex align-items-center gap-1" style="height: 36px; font-size: 0.8rem;" data-bs-toggle="modal" data-bs-target="#modalYmdSlots">
+                        <i class="bi bi-tag" aria-hidden="true"></i> Slot YMD
+                    </button>
+                @endif
+
+                {{-- Priority 3: Menu Alat & Aksi Lainnya --}}
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary btn-sm px-3 fw-semibold rounded-3 text-nowrap dropdown-toggle" style="height: 36px; font-size: 0.8rem;" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Opsi &amp; Alat
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm rounded-3 p-1" style="border-color: var(--cv-border); font-size: 0.82rem; min-width: 230px;">
+                        @if($brackets->count() > 0)
                             <li>
-                                <button class="dropdown-item rounded-2 py-2 fw-semibold" type="button" data-bs-toggle="modal" data-bs-target="#modalCopyTeams">
-                                    <i class="bi bi-clipboard-check text-primary me-2"></i> Copy Daftar Tim (Backup)
+                                <button type="button" class="dropdown-item rounded-2 py-2 fw-bold {{ $season->is_bracket_locked ? 'text-warning' : 'text-success' }}" id="btnToggleBracketLock" onclick="toggleBracketLockAction()">
+                                    <i class="bi {{ $season->is_bracket_locked ? 'bi-unlock-fill' : 'bi-lock-fill' }} me-2"></i>
+                                    <span id="btnBracketLockText">{{ $season->is_bracket_locked ? 'Buka Kunci Bagan' : 'Kunci Bagan (Selesai)' }}</span>
                                 </button>
                             </li>
+                            <li><hr class="dropdown-divider my-1"></li>
                             <li>
-                                <button class="dropdown-item rounded-2 py-2 fw-semibold" type="button" data-bs-toggle="modal" data-bs-target="#modalManualWinners">
-                                    <i class="bi bi-trophy text-warning me-2"></i> {{ $season->manual_juara1 ? 'Juara Manual (Aktif)' : 'Input Juara Manual' }}
+                                <button class="dropdown-item rounded-2 py-2 fw-medium" type="button" data-bs-toggle="modal" data-bs-target="#modalShareTemplates">
+                                    <i class="bi bi-share text-success me-2"></i> Teks Share WhatsApp
                                 </button>
                             </li>
-                            @if($brackets->count() > 0)
-                                <li><hr class="dropdown-divider my-1"></li>
-                                <li>
-                                    <form id="formResetBracket" action="{{ route('admin.season.bracket.generate', $season->id) }}" method="POST">
-                                        @csrf
-                                        <button type="button" class="dropdown-item rounded-2 py-2 fw-bold text-danger" onclick="confirmResetBracket({{ $season->is_bracket_locked ? 'true' : 'false' }})">
-                                            <i class="bi bi-arrow-clockwise text-danger me-2"></i> Reset & Acak Ulang
-                                        </button>
-                                    </form>
-                                </li>
-                            @endif
-                        </ul>
-                    </div>
+                        @endif
+                        <li>
+                            <button class="dropdown-item rounded-2 py-2 fw-medium" type="button" data-bs-toggle="modal" data-bs-target="#modalCopyTeams">
+                                <i class="bi bi-clipboard me-2"></i> Copy Daftar Tim (Backup)
+                            </button>
+                        </li>
+                        <li>
+                            <button class="dropdown-item rounded-2 py-2 fw-medium" type="button" data-bs-toggle="modal" data-bs-target="#modalManualWinners">
+                                <i class="bi bi-trophy me-2"></i> {{ $season->manual_juara1 ? 'Juara Manual (Aktif)' : 'Input Juara Manual' }}
+                            </button>
+                        </li>
+                        @if($brackets->count() > 0)
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li>
+                                <form id="formResetBracket" action="{{ route('admin.season.bracket.generate', $season->id) }}" method="POST">
+                                    @csrf
+                                    <button type="button" class="dropdown-item rounded-2 py-2 fw-bold text-danger" onclick="confirmResetBracket({{ $season->is_bracket_locked ? 'true' : 'false' }})">
+                                        <i class="bi bi-arrow-clockwise text-danger me-2"></i> Reset &amp; Acak Ulang
+                                    </button>
+                                </form>
+                            </li>
+                        @endif
+                    </ul>
                 </div>
             </div>
         </div>
@@ -244,22 +242,22 @@
     @if($brackets->count() === 0)
         {{-- Empty State - Generate Bracket --}}
         <div class="row">
-            <div class="col-md-8 mx-auto text-center py-5">
-                <div class="card border-0 shadow-sm rounded-4 p-5" style="background-color: #ffffff;">
-                    <div class="mb-4">
-                        <span class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning rounded-circle" style="width: 80px; height: 80px;">
-                            <i class="bi bi-diagram-3-fill" style="font-size: 2.5rem;"></i>
+            <div class="col-md-8 mx-auto text-center py-4">
+                <div class="rounded-4 p-5" style="background: var(--cv-surface); border: 1px solid var(--cv-border); box-shadow: var(--cv-shadow-sm);">
+                    <div class="mb-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 64px; height: 64px; background: #f1f5f9; color: #475569;">
+                            <i class="bi bi-diagram-3" style="font-size: 1.75rem;" aria-hidden="true"></i>
                         </span>
                     </div>
-                    <h4 class="fw-bold text-dark mb-2">Bagan Turnamen Belum Dibuat</h4>
-                    <p class="text-secondary mb-4">
-                        Ada <strong>{{ $teams->count() }} tim lunas (PAID)</strong> terdaftar untuk season ini. <br>
-                        Sistem akan mengacak posisi tanding seluruh tim secara adil.
+                    <h2 class="fw-bold mb-2" style="font-size: 1.2rem; color: var(--cv-ink);">Bagan Turnamen Belum Dibuat</h2>
+                    <p class="mb-4" style="font-size: 0.875rem; color: var(--cv-muted);">
+                        Ada <strong class="tabular-nums" style="color: var(--cv-ink);">{{ $teams->count() }} tim lunas</strong> terdaftar untuk season ini.<br>
+                        Sistem akan mengacak posisi tanding seluruh tim secara otomatis.
                     </p>
                     <form action="{{ route('admin.season.bracket.generate', $season->id) }}" method="POST">
                         @csrf
-                        <button type="submit" class="btn btn-warning fw-bold px-4 py-2 rounded-pill shadow-sm">
-                            <i class="bi bi-lightning-charge-fill me-1"></i> Generate & Acak Bagan Sekarang
+                        <button type="submit" class="btn fw-bold px-4 py-2 rounded-3" style="background: var(--cv-yellow); color: var(--cv-ink); border: 1px solid #eab308; font-size: 0.85rem;">
+                            Generate &amp; Acak Bagan
                         </button>
                     </form>
                 </div>
@@ -285,11 +283,11 @@
 
                 {{-- Quick Actions: Tukar Posisi, Jam Babak, Setting Tampilan --}}
                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <button type="button" class="btn btn-outline-warning text-dark btn-sm rounded-pill px-3 py-1.5 fw-bold text-nowrap" id="toggleSwapModeBtn" style="font-size: 0.75rem;">
+                    <button type="button" class="btn btn-outline-warning text-dark btn-sm rounded-3 px-3 py-1.5 fw-semibold text-nowrap" id="toggleSwapModeBtn" style="font-size: 0.78rem;">
                         <i class="bi bi-arrow-down-up me-1"></i> <span id="swapModeText">Tukar Posisi</span>
                     </button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-1.5 fw-bold text-nowrap" style="font-size: 0.75rem;" data-bs-toggle="modal" data-bs-target="#modalRoundTimes">
-                        <i class="bi bi-clock-fill text-warning me-1"></i> Jam Babak
+                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-3 px-3 py-1.5 fw-semibold text-nowrap" style="font-size: 0.78rem;" data-bs-toggle="modal" data-bs-target="#modalRoundTimes">
+                        <i class="bi bi-clock me-1"></i> Jam Babak
                     </button>
 
                     {{-- Dropdown Setting Tampilan Bagan --}}
@@ -301,10 +299,10 @@
                         }
                     @endphp
                     <div class="dropdown">
-                        <button class="btn btn-light border btn-sm px-3 py-1.5 fw-bold rounded-pill text-nowrap dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 0.75rem;">
-                            <i class="bi bi-sliders me-1 text-secondary"></i> Tampilan
+                        <button class="btn btn-outline-secondary btn-sm px-3 py-1.5 fw-semibold rounded-3 text-nowrap dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 0.78rem;">
+                            <i class="bi bi-sliders me-1"></i> Tampilan
                         </button>
-                        <div class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 p-3" style="min-width: 260px; font-size: 0.8rem;">
+                        <div class="dropdown-menu dropdown-menu-end shadow-sm rounded-3 p-3" style="border-color: var(--cv-border); min-width: 260px; font-size: 0.8rem;">
                             <div class="form-check form-switch mb-2">
                                 <input class="form-check-input" type="checkbox" role="switch" id="toggleBracketThemeSwitch" checked style="cursor: pointer;">
                                 <label class="form-check-label fw-bold text-dark" for="toggleBracketThemeSwitch" style="cursor: pointer;">Tema Gelap (Dark)</label>
@@ -319,9 +317,9 @@
             </div>
 
             {{-- Filter Babak / Round Tab Focus --}}
-            <div class="d-flex align-items-center gap-2 flex-wrap border-top mt-3" style="padding-top: 22px !important;">
-                <span class="small fw-bold text-secondary me-1" style="font-size: 0.75rem;"><i class="bi bi-funnel-fill text-warning me-1"></i>Fokus Babak:</span>
-                <button type="button" class="btn btn-warning btn-sm rounded-pill px-3 fw-bold round-filter-btn active" data-round="all" style="font-size: 0.72rem;">
+            <div class="d-flex align-items-center gap-2 flex-wrap border-top mt-3 pt-3">
+                <span class="small fw-semibold me-1" style="font-size: 0.76rem; color: var(--cv-muted);">Fokus Babak:</span>
+                <button type="button" class="btn btn-warning btn-sm rounded-3 px-3 fw-bold round-filter-btn active" data-round="all" style="font-size: 0.74rem;">
                     Semua Babak
                 </button>
                 @php
@@ -337,7 +335,7 @@
                             $rLabel = "Babak " . $rNum;
                         }
                     @endphp
-                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-bold round-filter-btn" data-round="{{ $rNum }}" style="font-size: 0.72rem;">
+                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-3 px-3 fw-semibold round-filter-btn" data-round="{{ $rNum }}" style="font-size: 0.74rem;">
                         {{ $rLabel }}
                     </button>
                 @endforeach
@@ -607,11 +605,11 @@
     <div class="modal fade" id="modalUnfinishedMatches" tabindex="-1" aria-labelledby="modalUnfinishedMatchesLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content border-0 rounded-4 shadow">
-                <div class="modal-header bg-dark text-white rounded-top-4 border-0 py-3">
-                    <h6 class="modal-title fw-bold" id="modalUnfinishedMatchesLabel">
-                        <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Daftar Pertandingan Belum Selesai ({{ $unfinishedMatches->count() }})
+                <div class="modal-header rounded-top-4 py-3 px-4" style="background: #fff; border-bottom: 1px solid var(--cv-border);">
+                    <h6 class="modal-title fw-bold mb-0" style="color: var(--cv-ink);" id="modalUnfinishedMatchesLabel">
+                        Pertandingan Belum Selesai ({{ $unfinishedMatches->count() }})
                     </h6>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup dialog"></button>
                 </div>
                 <div class="modal-body p-4" style="max-height: 70vh; overflow-y: auto;">
                     <p class="text-secondary small mb-3">
@@ -683,9 +681,9 @@
 <div class="modal fade" id="modalYmdSlots" tabindex="-1" aria-labelledby="modalYmdSlotsLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 rounded-4 shadow">
-            <div class="modal-header bg-dark text-white rounded-top-4 border-0 py-3">
-                <h6 class="modal-title fw-bold" id="modalYmdSlotsLabel"><i class="bi bi-tag-fill text-warning me-2"></i>Kelola Slot / Tim Placeholder YMD</h6>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header rounded-top-4 py-3 px-4" style="background: #fff; border-bottom: 1px solid var(--cv-border);">
+                <h6 class="modal-title fw-bold mb-0" style="color: var(--cv-ink);" id="modalYmdSlotsLabel">Kelola Slot / Tim Placeholder YMD</h6>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup dialog"></button>
             </div>
             <div class="modal-body p-4">
                 
@@ -797,9 +795,9 @@
 <div class="modal fade" id="modalRoundTimes" tabindex="-1" aria-labelledby="modalRoundTimesLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 rounded-4 shadow">
-            <div class="modal-header bg-dark text-white rounded-top-4 border-0 py-3">
-                <h6 class="modal-title fw-bold" id="modalRoundTimesLabel"><i class="bi bi-clock-fill text-warning me-2"></i>Atur Jam Main Serentak per Babak</h6>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header rounded-top-4 py-3 px-4" style="background: #fff; border-bottom: 1px solid var(--cv-border);">
+                <h6 class="modal-title fw-bold mb-0" style="color: var(--cv-ink);" id="modalRoundTimesLabel">Atur Jam Main Serentak per Babak</h6>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup dialog"></button>
             </div>
             <div class="modal-body p-4">
                 {{-- Preset Buttons Bar --}}
@@ -857,9 +855,9 @@
 <div class="modal fade" id="modalCopyTeams" tabindex="-1" aria-labelledby="modalCopyTeamsLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 rounded-4 shadow">
-            <div class="modal-header bg-dark text-white rounded-top-4 border-0 py-3">
-                <h6 class="modal-title fw-bold" id="modalCopyTeamsLabel"><i class="bi bi-clipboard me-2"></i>Copy Nama Semua Tim</h6>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header rounded-top-4 py-3 px-4" style="background: #fff; border-bottom: 1px solid var(--cv-border);">
+                <h6 class="modal-title fw-bold mb-0" style="color: var(--cv-ink);" id="modalCopyTeamsLabel">Copy Nama Semua Tim</h6>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup dialog"></button>
             </div>
             <div class="modal-body p-4">
                 <p class="text-secondary small mb-3">Salin daftar tim lunas di bawah untuk di-import langsung ke Challonge (satu tim per baris) sebagai cadangan.</p>
@@ -892,9 +890,9 @@
 <div class="modal fade" id="editMatchModal" tabindex="-1" aria-labelledby="editMatchModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 rounded-4 shadow">
-            <div class="modal-header bg-dark text-white rounded-top-4 border-0 py-3">
-                <h6 class="modal-title fw-bold" id="editMatchModalLabel"><i class="bi bi-pencil-square me-2"></i>Edit Skor & Jadwal Tanding</h6>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header rounded-top-4 py-3 px-4" style="background: #fff; border-bottom: 1px solid var(--cv-border);">
+                <h6 class="modal-title fw-bold mb-0" style="color: var(--cv-ink);" id="editMatchModalLabel">Edit Skor &amp; Jadwal Tanding</h6>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup dialog"></button>
             </div>
             <form id="editMatchForm">
                 @csrf

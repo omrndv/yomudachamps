@@ -8,12 +8,13 @@
     <title>@yield('title', 'Yomuda Championship - Platform Pendaftaran Turnamen E-sports')</title>
     <link rel="canonical" href="{{ url()->current() }}">
 
-    <meta name="description" content="@yield('meta_description', 'Platform pendaftaran turnamen E-sports dengan sistem pembayaran otomatis dan verifikasi real-time. Kelola pendaftaran timmu dengan mudah.')">
-    <meta name="keywords" content="@yield('meta_keywords', 'Yomuda Championship, pendaftaran turnamen e-sports, turnamen mobile legends, turnamen online indonesia')">
+    <meta name="description" content="@yield('meta_description', 'Yomuda Championship. Platform turnamen E-sports otomatis yang terintegrasi. Daftarkan timmu sekarang, lakukan pembayaran dengan mudah, dan amankan kursimu menuju arena kompetitif.')">
+    <meta name="keywords" content="@yield('meta_keywords', 'Yomuda Championship, YMD Champs, pendaftaran turnamen e-sports, turnamen mobile legends, turnamen online indonesia')">
     <meta name="author" content="Yomuda Championship">
 
-    <meta property="og:title" content="@yield('og_title', 'Yomuda Championship - Turnamen E-sports')">
-    <meta property="og:description" content="@yield('meta_description', 'Sistem pendaftaran turnamen e-sports otomatis.')">
+    <meta property="og:site_name" content="Yomuda Championship">
+    <meta property="og:title" content="@yield('og_title', 'Yomuda Championship - Platform Turnamen E-sports')">
+    <meta property="og:description" content="@yield('meta_description', 'Yomuda Championship. Platform turnamen E-sports otomatis yang terintegrasi. Daftarkan timmu sekarang dan amankan slotmu.')">
     <meta property="og:image" content="@yield('og_image', asset('images/logo-yomuda.png'))">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:type" content="website">
@@ -23,7 +24,21 @@
     <meta name="twitter:description" content="@yield('twitter_description', 'Daftar turnamen e-sports jadi lebih mudah dengan sistem otomatis.')">
     <meta name="twitter:image" content="@yield('twitter_image', asset('images/logo-yomuda.png'))">
 
-    <link rel="icon" type="image/png" href="{{ asset('images/logo-yomuda.png') }}">
+    <link rel="icon" type="image/png" sizes="48x48" href="{{ asset('images/logo-yomuda.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('images/logo-yomuda.png') }}">
+    <link rel="shortcut icon" href="{{ asset('images/logo-yomuda.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo-yomuda.png') }}">
+
+    {{-- Google Site Name & Organization Structured Data --}}
+    <script type="application/ld+json">
+    {
+        "@@context": "https://schema.org",
+        "@@type": "WebSite",
+        "name": "Yomuda Championship",
+        "alternateName": ["YMD Champs", "Yomuda Champs"],
+        "url": "{{ url('/') }}/"
+    }
+    </script>
 
     
     <link rel="dns-prefetch" href="//fonts.googleapis.com">

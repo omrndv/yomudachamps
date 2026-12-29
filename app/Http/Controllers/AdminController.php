@@ -449,39 +449,67 @@ class AdminController extends Controller
             return redirect()->route('admin.login');
         }
 
-        $status = $request->get('status', 'ACTIVE');
+        $status = $request->get('status', 'ALL');
         $seasonId = $request->get('season_id', 'ALL');
         $series = $request->get('series', 'ALL');
 
-        $query = Season::withCount('teams');
+        $applyCommonFilters = function ($query) use ($seasonId, $series) {
+            if ($seasonId !== 'ALL') {
+                $query->where('id', $seasonId);
+            }
 
-        if ($status !== 'ALL') {
-            $query->where('status', $status);
+            if ($series === 'CHAMPIONSHIP') {
+                $query->where('name', 'not like', '%Fast Tour%');
+            } elseif ($series === 'FAST_TOUR') {
+                $query->where('name', 'like', '%Fast Tour%');
+            }
+        };
+
+        if ($status === 'FINISHED') {
+            $activeSeasons = collect();
+        } else {
+            $activeQuery = Season::withCount('teams')->where('status', 'ACTIVE');
+            $applyCommonFilters($activeQuery);
+            $activeSeasons = $activeQuery
+                ->orderBy('created_at', 'desc')
+                ->orderBy('id', 'desc')
+                ->get();
         }
 
-        if ($seasonId !== 'ALL') {
-            $query->where('id', $seasonId);
+        if ($status === 'ACTIVE') {
+            $finishedSeasons = new \Illuminate\Pagination\LengthAwarePaginator(
+                [],
+                0,
+                5,
+                1,
+                ['path' => $request->url(), 'query' => $request->query(), 'pageName' => 'archive_page']
+            );
+        } else {
+            $finishedQuery = Season::withCount('teams')->where('status', 'FINISHED');
+            $applyCommonFilters($finishedQuery);
+            $finishedSeasons = $finishedQuery
+                ->orderBy('created_at', 'desc')
+                ->orderBy('id', 'desc')
+                ->paginate(5, ['*'], 'archive_page')
+                ->withQueryString();
         }
 
-        if ($series === 'CHAMPIONSHIP') {
-            $query->where('name', 'not like', '%Fast Tour%');
-        } elseif ($series === 'FAST_TOUR') {
-            $query->where('name', 'like', '%Fast Tour%');
-        }
+        $seasons = $activeSeasons->concat($finishedSeasons->getCollection());
 
-        $seasons = $query->get()
-            ->sort(function ($a, $b) {
-                // Tampilkan yang ACTIVE terlebih dahulu
-                if ($a->status !== $b->status) {
-                    return $a->status === 'ACTIVE' ? -1 : 1;
-                }
-                // Urutkan nama secara alami (natural sorting)
-                return strnatcasecmp($a->name, $b->name);
-            });
+        $all_seasons = Season::select('id', 'name', 'status')
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc')
+            ->get();
 
-        $all_seasons = Season::select('id', 'name', 'status')->get();
-
-        return view('admin.seasons', compact('seasons', 'all_seasons', 'status', 'seasonId', 'series'));
+        return view('admin.seasons', compact(
+            'seasons',
+            'activeSeasons',
+            'finishedSeasons',
+            'all_seasons',
+            'status',
+            'seasonId',
+            'series'
+        ));
     }
 
     public function dashboard($season_id)

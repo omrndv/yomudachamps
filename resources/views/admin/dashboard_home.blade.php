@@ -30,7 +30,7 @@
     $paid_ratio = $total_registered_teams > 0 ? round(($total_paid_teams / $total_registered_teams) * 100) : 0;
     $global_ratio = $global_registered_teams > 0 ? round(($global_paid_teams / $global_registered_teams) * 100) : 0;
     $has_trend_data = array_sum($chart_registered ?? []) > 0 || array_sum($chart_paid ?? []) > 0 || array_sum($chart_income ?? []) > 0;
-    $active_days = max(1, $start_date->diffInDays($end_date) + 1);
+    $active_days = max(1, (int) $start_date->copy()->startOfDay()->diffInDays($end_date->copy()->startOfDay()) + 1);
 @endphp
 
 <div class="container-fluid p-0">
@@ -38,10 +38,10 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
             <h1 class="fw-bold mb-1" style="font-size: 1.6rem; letter-spacing: -0.025em; color: var(--cv-ink);">
-                Overview
+                Ringkasan
             </h1>
             <p class="mb-0" style="font-size: 0.875rem; color: var(--cv-muted);">
-                Ringkasan pendaftaran turnamen Yomuda Championship &amp; performa keuangan.
+                Data pendaftaran turnamen &amp; pembayaran.
             </p>
         </div>
 
@@ -53,11 +53,11 @@
 
             <button type="button"
                     class="btn btn-sm fw-bold rounded-3 px-3 d-inline-flex align-items-center gap-2"
-                    style="height: 38px; background: var(--cv-yellow); color: var(--cv-ink); border: 1px solid #eab308; font-size: 0.82rem;"
+                    style="height: 38px; background: #fff; color: var(--cv-ink); border: 1px solid var(--cv-border-strong); font-size: 0.82rem;"
                     data-bs-toggle="modal"
                     data-bs-target="#modalAiRecapWinners">
-                <i class="bi bi-stars" aria-hidden="true"></i>
-                <span>AI Rekap Pemenang</span>
+                <i class="bi bi-trophy" style="color: var(--cv-yellow-ink);" aria-hidden="true"></i>
+                <span>Rekap Pemenang</span>
             </button>
         </div>
     </div>
@@ -117,9 +117,6 @@
                 </div>
                 <div class="d-flex align-items-baseline flex-wrap gap-2 mb-2">
                     <div class="cv-kpi-value tabular-nums">Rp {{ number_format($total_income, 0, ',', '.') }}</div>
-                    @if($total_income > 0)
-                        <span class="cv-trend-pill positive"><i class="bi bi-arrow-up-short" aria-hidden="true"></i>Aktif</span>
-                    @endif
                 </div>
                 <div class="d-flex justify-content-between align-items-end gap-2 mt-auto">
                     <span class="cv-kpi-sub tabular-nums">Global: Rp {{ number_format($global_income, 0, ',', '.') }}</span>
@@ -169,7 +166,6 @@
                 </div>
                 <div class="d-flex align-items-baseline flex-wrap gap-2 mb-2">
                     <div class="cv-kpi-value tabular-nums">{{ $global_ratio }}%</div>
-                    <span class="cv-trend-pill teal">PAID</span>
                 </div>
                 <div class="d-flex justify-content-between align-items-end gap-2 mt-auto">
                     <span class="cv-kpi-sub tabular-nums">{{ number_format(max(0, $global_registered_teams - $global_paid_teams), 0, ',', '.') }} tim belum lunas</span>
@@ -430,7 +426,7 @@
                             <span class="cv-status-pill paid flex-shrink-0">Lunas</span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center mt-2">
-                            <span style="font-size: 0.72rem; color: var(--cv-muted);">{{ $pay->updated_at->diffForHumans() }}</span>
+                            <span style="font-size: 0.72rem; color: var(--cv-muted);">{{ $pay->updated_at->locale('id')->diffForHumans() }}</span>
                             <span class="fw-bold tabular-nums" style="font-size: 0.84rem; color: var(--cv-emerald);">Rp {{ number_format($pay->season->price, 0, ',', '.') }}</span>
                         </div>
                     </div>
@@ -506,8 +502,8 @@
         width: 36px;
         height: 36px;
         border-radius: 10px;
-        background: var(--cv-yellow-soft);
-        color: var(--cv-yellow-ink);
+        background: #f1f5f9;
+        color: #475569;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -740,10 +736,10 @@
 
         var trendOptions = {
             series: [{
-                name: 'Pendaftar (Baru)',
+                name: 'Pendaftar',
                 data: @json($chart_registered)
             }, {
-                name: 'Lunas (PAID)',
+                name: 'Lunas',
                 data: @json($chart_paid)
             }],
             chart: {
@@ -822,8 +818,8 @@
 
         let chartMode = 'activity';
         const dataActivity = [
-            { name: 'Pendaftar (Baru)', data: @json($chart_registered) },
-            { name: 'Lunas (PAID)', data: @json($chart_paid) }
+            { name: 'Pendaftar', data: @json($chart_registered) },
+            { name: 'Lunas', data: @json($chart_paid) }
         ];
         const dataIncome = [
             { name: 'Pendapatan (Rp)', data: @json($chart_income) }
@@ -885,7 +881,7 @@
                 height: 260,
                 fontFamily: fontFamily
             },
-            labels: ['Lunas (PAID)', 'Pending'],
+            labels: ['Lunas', 'Belum Lunas'],
             colors: ['#facc15', '#0891b2'],
             legend: {
                 position: 'bottom',
@@ -903,12 +899,12 @@
                             show: true,
                             total: {
                                 show: true,
-                                label: 'Total Tim',
+                                label: 'Total',
                                 color: '#5b6472',
                                 fontSize: '12px',
                                 fontWeight: 600,
                                 formatter: function (w) {
-                                    return w.globals.seriesTotals.reduce((a, b) => a + b, 0) + ' Tim';
+                                    return w.globals.seriesTotals.reduce((a, b) => a + b, 0) + ' tim';
                                 }
                             },
                             value: {
@@ -972,7 +968,7 @@
         <div class="modal-content border-0 shadow-lg rounded-4 text-dark">
             <div class="modal-header p-3 px-4" style="border-bottom: 1px solid var(--cv-border);">
                 <h2 class="fw-bold mb-0 d-flex align-items-center gap-2" id="modalAiRecapTitle" style="font-size: 1.05rem; color: var(--cv-ink);">
-                    <i class="bi bi-stars" style="color: #eab308;" aria-hidden="true"></i> AI Rangkuman &amp; Analisis Juara Season
+                    <i class="bi bi-trophy" style="color: #eab308;" aria-hidden="true"></i> Rekap &amp; Analisis Juara Season
                 </h2>
                 <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup dialog"></button>
             </div>
@@ -980,7 +976,7 @@
                 <div id="aiRecapContent" class="lh-base" role="status" aria-live="polite">
                     <div class="text-center py-5">
                         <div class="spinner-border text-warning mb-3" role="status" style="width: 2.5rem; height: 2.5rem;"></div>
-                        <p class="fw-semibold mb-0" style="color: var(--cv-muted);">AI sedang mengumpulkan data pemenang dan menyusun laporan analisis...</p>
+                        <p class="fw-semibold mb-0" style="color: var(--cv-muted);">Mengumpulkan data pemenang dan menyusun laporan...</p>
                     </div>
                 </div>
             </div>

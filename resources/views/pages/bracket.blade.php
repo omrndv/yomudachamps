@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Bagan Turnamen - {{ $season->name }}</title>
     
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     
@@ -68,7 +70,7 @@
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Satoshi', 'Plus Jakarta Sans', sans-serif;
             background-color: var(--bg-secondary);
             color: var(--text-light);
             display: flex;
@@ -631,9 +633,22 @@
             bottom: 24px;
             right: 24px;
             z-index: 1050;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Satoshi', 'Plus Jakarta Sans', sans-serif;
         }
 
+        .round-countdown-label {
+            font-variant-numeric: tabular-nums;
+        }
+        .header-main {
+            gap: 10px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
         .chat-toggle-btn {
             width: 52px;
             height: 52px;
@@ -873,7 +888,7 @@
             <!-- Search Box (Flex Grow with Max Width on Desktop) -->
             <div class="search-wrapper flex-grow-1" style="position: relative; max-width: 100%;">
                 <div class="search-input-group d-flex align-items-center" style="margin: 0;">
-                    <input type="text" id="teamSearchInput" autocomplete="off" placeholder="Cari nama tim mu disini..">
+                    <input type="text" id="teamSearchInput" autocomplete="off" placeholder="Cari nama tim...">
                     <button class="search-clear-btn" id="searchClearBtn"><i class="bi bi-x-circle-fill"></i></button>
                     <button class="search-icon-btn" id="searchIconBtn"><i class="bi bi-search"></i></button>
                 </div>
@@ -1590,7 +1605,7 @@
         // ----------------------------------------------------
         const chatWidgetHTML = `
             <div class="chat-widget-wrapper" id="chatWidget">
-                <button class="chat-toggle-btn shadow-lg" id="btnChatToggle">
+                <button class="chat-toggle-btn shadow-lg" id="btnChatToggle" aria-label="Buka live chat admin">
                     <i class="bi bi-chat-left-text-fill"></i>
                     <span class="chat-badge" id="chatUnreadCount" style="display: none;">0</span>
                 </button>
@@ -1633,7 +1648,7 @@
                         </div>
                     </div>
                     <div style="padding: 12px; display: flex; justify-content: center; align-items: center; overflow: auto;">
-                        <img id="publicChatImageModalTarget" src="" style="max-height: 75vh; max-width: 85vw; object-fit: contain; border-radius: 6px;">
+                        <img id="publicChatImageModalTarget" src="" alt="Preview lampiran chat" style="max-height: 75vh; max-width: 85vw; object-fit: contain; border-radius: 6px;">
                     </div>
                 </div>
             </div>
@@ -1816,7 +1831,7 @@
             }
             if (msg.message.startsWith('[IMAGE]:')) {
                 const imgUrl = msg.message.substring(8);
-                bubble.innerHTML = `<img src="${imgUrl}" class="img-fluid rounded-3 my-1" style="max-height: 140px; cursor: pointer; display: block; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15);" onclick="openPublicChatImage('${imgUrl}')" onload="scrollChatToBottom()">`;
+                bubble.innerHTML = `<img src="${imgUrl}" alt="Lampiran gambar chat" class="img-fluid rounded-3 my-1" style="max-height: 140px; cursor: pointer; display: block; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15);" onclick="openPublicChatImage('${imgUrl}')" onload="scrollChatToBottom()">`;
             } else {
                 bubble.textContent = msg.message;
             }
@@ -2056,7 +2071,7 @@
             
             ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
             ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText('yomudachamps.com', 540, 990);
+            ctx.fillText('champs.yomuda.id', 540, 990);
             
             const dataUrl = canvas.toDataURL('image/png');
             const link = document.createElement('a');
@@ -2265,7 +2280,7 @@
                 const file = fileInput.files[0];
                 compressImage(file, 1200, 0.7)
                 .then(compressedFile => {
-                    btnSubmitReportScore.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Mengirim Laporan... 🚀';
+                    btnSubmitReportScore.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Mengirim Laporan...';
 
                     const formData = new FormData();
                     formData.append('match_id', formSubmitReport.querySelector('[name="match_id"]').value);
@@ -2314,7 +2329,7 @@
                         if (res.is_auto_approved) {
                             Swal.fire({
                                 icon: 'success',
-                                title: res.title || '🏆 Pertandingan Terverifikasi Otomatis!',
+                                title: res.title || 'Pertandingan Terverifikasi Otomatis',
                                 html: `<p style="font-size:0.92rem; color:#d4d4d8;">${res.message}</p><p class="text-warning small mb-0"><i class="bi bi-info-circle"></i> Catatan: Status laga di bagan kini otomatis diperbarui.</p>`,
                                 confirmButtonColor: '#10b981',
                                 confirmButtonText: 'Keren, Lihat Bagan!'
@@ -2382,7 +2397,7 @@
                 const isFinished = wrap.getAttribute('data-round-finished') === '1';
 
                 if (isFinished) {
-                    label.textContent = '✅ Selesai';
+                    label.textContent = 'Selesai';
                     label.className = 'round-countdown-label countdown-done';
                     return;
                 }
@@ -2419,10 +2434,10 @@
                 if (diffMs <= 0) {
                     // Jika semua pertandingan di babak ini sudah selesai menurut database
                     if (isFinished) {
-                        label.textContent = '✅ Selesai';
+                        label.textContent = 'Selesai';
                         label.className = 'round-countdown-label countdown-done';
                     } else {
-                        label.textContent = '🔴 Sedang Berlangsung';
+                        label.textContent = 'Sedang Berlangsung';
                         label.className = 'round-countdown-label countdown-active';
                     }
                 } else {
@@ -2435,11 +2450,11 @@
                     const pad = (n) => n.toString().padStart(2, '0');
 
                     if (h > 0) {
-                        label.textContent = `⏳ ${h}j ${pad(m)}m ${pad(s)}d lagi`;
+                        label.textContent = `${h}j ${pad(m)}m ${pad(s)}d lagi`;
                     } else if (m > 0) {
-                        label.textContent = `⏳ ${m}m ${pad(s)}d lagi`;
+                        label.textContent = `${m}m ${pad(s)}d lagi`;
                     } else {
-                        label.textContent = `⏳ ${s} detik lagi!`;
+                        label.textContent = `${s} detik lagi`;
                     }
                     label.className = 'round-countdown-label countdown-active';
                 }

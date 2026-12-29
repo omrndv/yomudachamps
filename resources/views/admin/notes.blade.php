@@ -1,412 +1,429 @@
 @extends('layouts.admin')
-@section('title', 'Catatan Admin - Yomuda Championship')
+
+@section('title', 'Catatan Admin')
 
 @section('content')
+<div class="container-fluid p-0">
+    {{-- Page Header --}}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="fw-bold mb-1" style="font-size: 1.6rem; letter-spacing: -0.025em; color: var(--cv-ink);">
+                Catatan Admin
+            </h1>
+            <p class="mb-0" style="font-size: 0.875rem; color: var(--cv-muted);">
+                Memo dan koordinasi internal tim.
+            </p>
+        </div>
+
+        <button type="button"
+                class="btn btn-sm fw-bold rounded-3 px-3 d-inline-flex align-items-center gap-2"
+                style="height: 38px; background: var(--cv-yellow); color: var(--cv-ink); border: 1px solid #eab308; font-size: 0.84rem;"
+                onclick="createNewNote()">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            <span>Catatan Baru</span>
+        </button>
+    </div>
+
+    <div class="row g-3">
+        {{-- Left: Notes List --}}
+        <div class="col-12 col-lg-4 col-xl-3">
+            <section class="cv-card p-3 h-100 d-flex flex-column" aria-label="Daftar catatan admin">
+                <div class="nt-search mb-3">
+                    <label for="searchNotes" class="visually-hidden">Cari judul catatan</label>
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input type="search" id="searchNotes" placeholder="Cari catatan..." autocomplete="off">
+                </div>
+
+                <div class="nt-list flex-grow-1" id="notesList">
+                    @forelse($all_notes as $n)
+                        @php
+                            $excerpt = trim(strip_tags($n->content ?? ''));
+                            $excerpt = mb_strlen($excerpt) > 64 ? mb_substr($excerpt, 0, 64) . '…' : ($excerpt ?: 'Belum ada isi catatan.');
+                            $isActive = isset($current_note) && $current_note->id == $n->id;
+                        @endphp
+                        <a href="{{ route('admin.notes.index', ['id' => $n->id]) }}"
+                           class="nt-item note-item-link {{ $isActive ? 'active' : '' }}"
+                           data-title="{{ strtolower($n->title ?? '') }}"
+                           @if($isActive) aria-current="true" @endif>
+                            <div class="nt-item-title text-truncate">{{ $n->title ?: 'Tanpa Judul' }}</div>
+                            <div class="nt-item-excerpt">{{ $excerpt }}</div>
+                            <div class="nt-item-time tabular-nums">
+                                {{ date('d M Y, H:i', strtotime($n->updated_at)) }}
+                            </div>
+                        </a>
+                    @empty
+                        <div class="text-center py-5 px-2" style="color: var(--cv-muted);">
+                            <i class="bi bi-journal-text fs-4 d-block mb-2 opacity-50" aria-hidden="true"></i>
+                            <div style="font-size: 0.82rem;">Belum ada catatan.</div>
+                        </div>
+                    @endforelse
+                </div>
+            </section>
+        </div>
+
+        {{-- Right: Editor Panel --}}
+        <div class="col-12 col-lg-8 col-xl-9">
+            @if(isset($current_note))
+                <section class="cv-card nt-editor d-flex flex-column" aria-label="Editor catatan">
+                    {{-- Header --}}
+                    <div class="nt-editor-header d-flex justify-content-between align-items-center gap-3">
+                        <label for="noteTitle" class="visually-hidden">Judul catatan</label>
+                        <input type="text"
+                               id="noteTitle"
+                               class="nt-title-input"
+                               value="{{ $current_note->title }}"
+                               placeholder="Judul catatan...">
+
+                        <button type="button"
+                                class="btn nt-delete-btn flex-shrink-0"
+                                onclick="deleteNote({{ $current_note->id }})"
+                                title="Hapus catatan"
+                                aria-label="Hapus catatan">
+                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                        </button>
+                    </div>
+
+                    {{-- Body --}}
+                    <div class="nt-editor-body flex-grow-1 d-flex flex-column">
+                        <label for="adminNoteArea" class="visually-hidden">Isi catatan</label>
+                        <textarea id="adminNoteArea"
+                                  class="nt-textarea flex-grow-1"
+                                  placeholder="Tulis rencana turnamen, catatan koordinasi, atau memo internal di sini...">{{ $current_note->content }}</textarea>
+                    </div>
+
+                    {{-- Footer --}}
+                    <div class="nt-editor-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <span id="save-status" class="nt-status saved">
+                                <i class="bi bi-check2" aria-hidden="true"></i>
+                                <span>Tersimpan</span>
+                            </span>
+                            <span class="tabular-nums" style="font-size: 0.76rem; color: var(--cv-muted);">
+                                Diperbarui <strong id="last-updated" style="color: var(--cv-ink-soft);">{{ date('d M Y H:i', strtotime($current_note->updated_at)) }}</strong>
+                            </span>
+                        </div>
+
+                        <button type="button"
+                                id="manualSave"
+                                class="btn btn-sm fw-bold rounded-3 px-3 d-inline-flex align-items-center gap-2"
+                                style="height: 36px; background: var(--cv-ink); color: #fff; font-size: 0.8rem;">
+                            <i class="bi bi-check-lg" aria-hidden="true"></i>
+                            <span>Simpan</span>
+                        </button>
+                    </div>
+                </section>
+            @else
+                <section class="cv-card nt-editor d-flex flex-column justify-content-center align-items-center text-center p-5">
+                    <div class="mb-3 d-inline-flex align-items-center justify-content-center rounded-circle"
+                         style="width: 52px; height: 52px; background: #f1f5f9; color: #64748b;">
+                        <i class="bi bi-journal-text fs-4" aria-hidden="true"></i>
+                    </div>
+                    <h2 class="fw-bold mb-1" style="font-size: 1.05rem; color: var(--cv-ink);">Belum ada catatan dipilih</h2>
+                    <p class="mb-3" style="font-size: 0.85rem; color: var(--cv-muted); max-width: 320px;">
+                        Pilih catatan di sebelah kiri atau buat catatan baru untuk mulai menulis.
+                    </p>
+                    <button type="button"
+                            class="btn btn-sm fw-bold rounded-3 px-3 d-inline-flex align-items-center gap-2"
+                            style="height: 36px; background: var(--cv-yellow); color: var(--cv-ink); border: 1px solid #eab308; font-size: 0.82rem;"
+                            onclick="createNewNote()">
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                        <span>Buat Catatan Baru</span>
+                    </button>
+                </section>
+            @endif
+        </div>
+    </div>
+</div>
+
 <style>
-    .notes-container {
-        min-height: calc(100vh - 120px);
+    .cv-card {
+        background: var(--cv-surface);
+        border: 1px solid var(--cv-border);
+        border-radius: 16px;
+        box-shadow: var(--cv-shadow-sm);
     }
-    .notes-sidebar {
-        border-left: 1px solid rgba(0, 0, 0, 0.06);
-    }
-    .search-box {
+    .nt-search {
+        position: relative;
         display: flex;
         align-items: center;
-        background: #f1f5f9;
-        border: 1px solid transparent;
-        border-radius: 12px;
-        padding: 2px 12px;
-        transition: all 0.2s ease;
     }
-    .search-box:focus-within {
-        background: #ffffff;
-        border-color: #f59e0b;
-        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
-    }
-    .search-box input {
-        border: 0;
-        background: transparent;
+    .nt-search i {
+        position: absolute;
+        left: 12px;
+        color: var(--cv-muted);
         font-size: 0.85rem;
-        padding: 8px 6px;
-        outline: none;
+        pointer-events: none;
+    }
+    .nt-search input {
         width: 100%;
-        color: #1e293b;
+        height: 38px;
+        padding: 0 12px 0 34px;
+        background: #f8fafc;
+        border: 1px solid var(--cv-border);
+        border-radius: 10px;
+        font-size: 0.84rem;
+        color: var(--cv-ink);
     }
-    .search-box i {
-        color: #94a3b8;
-        font-size: 0.95rem;
+    .nt-search input:focus {
+        background: #fff;
+        border-color: var(--cv-ink);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.35);
     }
-    .note-list-scroll {
-        max-height: calc(100vh - 270px);
+    .nt-list {
+        max-height: calc(100vh - 280px);
         overflow-y: auto;
-        padding-right: 4px;
-        scrollbar-width: thin;
-        scrollbar-color: rgba(245, 158, 11, 0.3) transparent;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-right: 2px;
     }
-    .note-list-scroll::-webkit-scrollbar {
-        width: 4px;
-    }
-    .note-list-scroll::-webkit-scrollbar-thumb {
-        background: rgba(245, 158, 11, 0.3);
-        border-radius: 4px;
-    }
-    .note-card {
-        border: 1px solid rgba(0, 0, 0, 0.05);
-        border-radius: 14px;
-        background: #ffffff;
-        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        cursor: pointer;
-        margin-bottom: 10px;
+    .nt-item {
         display: block;
-        text-decoration: none !important;
-        padding: 16px;
+        text-decoration: none;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--cv-border);
+        background: #fff;
+        transition: background-color 0.16s ease, border-color 0.16s ease;
     }
-    .note-card:hover {
-        border-color: rgba(0, 0, 0, 0.08);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-        transform: translateY(-1px);
+    .nt-item:hover {
+        background: #f8fafc;
+        border-color: var(--cv-border-strong);
     }
-    .note-card.active {
-        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
-        border-color: transparent !important;
-        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15) !important;
+    .nt-item.active {
+        background: linear-gradient(90deg, #fef9c3 0%, #fffef5 100%);
+        border-color: #fde047;
     }
-    .note-card.active .note-card-title {
-        color: #ffffff !important;
-    }
-    .note-card.active .note-card-excerpt {
-        color: #94a3b8 !important;
-    }
-    .note-card.active .note-card-time {
-        color: #f59e0b !important;
-    }
-    .note-card-title {
-        font-size: 0.9rem;
+    .nt-item-title {
+        font-size: 0.86rem;
         font-weight: 700;
-        color: #1e293b;
-        margin-bottom: 4px;
+        color: var(--cv-ink);
+        margin-bottom: 3px;
     }
-    .note-card-excerpt {
-        font-size: 0.78rem;
-        color: #64748b;
-        margin-bottom: 8px;
+    .nt-item-excerpt {
+        font-size: 0.76rem;
+        color: var(--cv-muted);
         line-height: 1.4;
+        margin-bottom: 6px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
     }
-    .note-card-time {
-        font-size: 0.68rem;
+    .nt-item-time {
+        font-size: 0.7rem;
         font-weight: 600;
-        color: #94a3b8;
-        display: flex;
-        align-items: center;
-        gap: 4px;
+        color: var(--cv-muted);
     }
-    
-    /* Editor Area */
-    .note-editor-card {
-        background: #ffffff;
-        border: 1px solid rgba(0, 0, 0, 0.06);
-        border-radius: 20px;
-        min-height: calc(100vh - 160px);
-        display: flex;
-        flex-direction: column;
+    .nt-item.active .nt-item-time {
+        color: var(--cv-yellow-ink);
     }
-    .editor-header {
-        padding: 24px 30px;
-        border-bottom: 1px solid #f1f5f9;
-        flex-shrink: 0;
+
+    /* Editor */
+    .nt-editor {
+        min-height: calc(100vh - 210px);
+        overflow: hidden;
     }
-    .editor-title-input {
-        border: 0;
-        font-size: 1.6rem;
-        font-weight: 800;
-        color: #0f172a;
+    .nt-editor-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--cv-border);
+    }
+    .nt-title-input {
         width: 100%;
+        border: 0;
         outline: none;
+        background: transparent;
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--cv-ink);
         padding: 0;
-        letter-spacing: -0.5px;
     }
-    .editor-title-input::placeholder {
-        color: #cbd5e1;
+    .nt-title-input::placeholder {
+        color: #94a3b8;
     }
-    .editor-body {
-        flex: 1 1 auto;
-        padding: 30px;
-        display: flex;
-        flex-direction: column;
-        min-height: 0;
+    .nt-delete-btn {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border-radius: 10px;
+        border: 1px solid var(--cv-border);
+        background: #fff;
+        color: #dc2626;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
-    .editor-textarea {
-        flex: 1;
+    .nt-delete-btn:hover {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #b91c1c;
+    }
+    .nt-editor-body {
+        padding: 20px 24px;
+    }
+    .nt-textarea {
+        width: 100%;
+        min-height: 340px;
         border: 0;
         outline: none;
         resize: none;
-        font-size: 0.95rem;
-        line-height: 1.7;
-        color: #334155;
+        background: transparent;
+        font-size: 0.92rem;
+        line-height: 1.75;
+        color: var(--cv-ink-soft);
         padding: 0;
-        width: 100%;
-        min-height: 250px;
     }
-    .editor-textarea::placeholder {
+    .nt-textarea::placeholder {
         color: #94a3b8;
     }
-    .editor-footer {
-        padding: 20px 30px;
-        border-top: 1px solid #f1f5f9;
+    .nt-editor-footer {
+        padding: 14px 24px;
+        border-top: 1px solid var(--cv-border);
         background: #fafafa;
-        border-bottom-left-radius: 20px;
-        border-bottom-right-radius: 20px;
-        flex-shrink: 0;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
     }
-    .status-badge {
-        font-size: 0.75rem;
-        font-weight: 600;
-        padding: 6px 14px;
-        border-radius: 8px;
+    .nt-status {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        border: 1px solid rgba(0, 0, 0, 0.05);
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 700;
     }
-    .btn-action-round {
-        width: 38px;
-        height: 38px;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid rgba(0,0,0,0.06);
-        background: #ffffff;
-        color: #dc2626;
-        transition: all 0.15s ease;
+    .nt-status.saved {
+        background: #ecfdf5;
+        color: #047857;
     }
-    .btn-action-round:hover {
+    .nt-status.saving {
+        background: var(--cv-yellow-soft);
+        color: var(--cv-yellow-ink);
+    }
+    .nt-status.error {
         background: #fef2f2;
-        border-color: #fca5a5;
-        transform: scale(1.05);
+        color: #b91c1c;
     }
 
-    @media (max-width: 767.98px) {
-        .notes-sidebar {
-            border-left: 0;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-            padding-bottom: 20px;
-            margin-bottom: 10px;
+    @media (max-width: 991.98px) {
+        .nt-list {
+            max-height: 240px;
         }
-        .note-list-scroll {
-            max-height: 220px;
+        .nt-editor {
+            min-height: 460px;
         }
-        .note-editor-card {
-            min-height: auto;
+        .nt-editor-header, .nt-editor-body, .nt-editor-footer {
+            padding: 16px;
         }
-        .editor-header {
-            padding: 16px 20px;
+        .nt-title-input {
+            font-size: 1.15rem;
         }
-        .editor-body {
-            padding: 20px;
-        }
-        .editor-footer {
-            padding: 16px 20px;
-        }
-        .editor-title-input {
-            font-size: 1.25rem;
+        .nt-textarea {
+            min-height: 260px;
         }
     }
 </style>
 
-<div class="container-fluid py-4 notes-container">
-    <div class="row g-4">
-        
-        {{-- KIRI: Editor Panel --}}
-        <div class="col-12 col-md-8 col-xl-9">
-            @if(isset($current_note))
-                <div class="note-editor-card shadow-sm">
-                    {{-- Editor Header --}}
-                    <div class="editor-header d-flex justify-content-between align-items-center">
-                        <div class="flex-grow-1 me-3">
-                            <input type="text" id="noteTitle" class="editor-title-input" 
-                                   value="{{ $current_note->title }}" placeholder="Judul Catatan...">
-                        </div>
-                        <button class="btn-action-round shadow-none" onclick="deleteNote({{ $current_note->id }})" title="Hapus Catatan">
-                            <i class="bi bi-trash3"></i>
-                        </button>
-                    </div>
-
-                    {{-- Editor Workspace --}}
-                    <div class="editor-body">
-                        <textarea id="adminNoteArea" class="editor-textarea" 
-                                  placeholder="Tulis detail koordinasi internal, rancangan tournament, atau memo di sini...">{{ $current_note->content }}</textarea>
-                    </div>
-
-                    {{-- Editor Footer / Status Bar --}}
-                    <div class="editor-footer">
-                        <div class="d-flex align-items-center gap-3 flex-wrap">
-                            <div id="save-status" class="status-badge bg-white text-secondary">
-                                <i class="bi bi-check2-all text-success"></i> Tersimpan
-                            </div>
-                            <span class="text-secondary" style="font-size: 0.72rem;">
-                                <i class="bi bi-clock-history me-1"></i> Update terakhir: <span id="last-updated" class="fw-semibold text-dark">{{ date('d M Y H:i', strtotime($current_note->updated_at)) }}</span>
-                            </span>
-                        </div>
-                        
-                        <button id="manualSave" class="btn btn-warning fw-bold px-4 py-2 rounded-pill shadow-sm text-dark hover-gold d-flex align-items-center gap-1.5" style="font-size: 0.8rem;">
-                            <i class="bi bi-cloud-arrow-up-fill"></i> Simpan Catatan
-                        </button>
-                    </div>
-                </div>
-            @else
-                <div class="note-editor-card shadow-sm d-flex flex-column justify-content-center align-items-center p-5 text-center text-muted">
-                    <div class="mb-3" style="font-size: 3.5rem; color: #cbd5e1;"><i class="bi bi-sticky"></i></div>
-                    <h5 class="fw-bold text-dark mb-1">Catatan Tidak Dipilih</h5>
-                    <p class="small text-secondary mb-3" style="max-width: 320px;">Silakan pilih salah satu judul catatan di sebelah kanan atau buat catatan baru untuk memulai koordinasi.</p>
-                    <button class="btn btn-warning fw-bold px-4 py-2 rounded-pill text-dark hover-gold" onclick="createNewNote()" style="font-size: 0.8rem;">
-                        <i class="bi bi-plus-lg me-1"></i> Buat Catatan Baru
-                    </button>
-                </div>
-            @endif
-        </div>
-
-        {{-- KANAN: Sidebar List Catatan --}}
-        <div class="col-12 col-md-4 col-xl-3 notes-sidebar">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <div>
-                    <h5 class="fw-bold text-dark mb-0" style="letter-spacing: -0.5px;">Catatan Staf</h5>
-                    <span class="text-secondary small" style="font-size: 0.75rem;">Koordinasi tim internal</span>
-                </div>
-                <button class="btn btn-warning btn-sm fw-bold rounded-pill px-3 py-1.5 shadow-sm text-dark hover-gold d-flex align-items-center gap-1.5" onclick="createNewNote()" style="font-size: 0.78rem;">
-                    <i class="bi bi-plus-lg"></i> Baru
-                </button>
-            </div>
-
-            {{-- Live Search Input --}}
-            <div class="mb-3">
-                <div class="search-box">
-                    <i class="bi bi-search"></i>
-                    <input type="text" id="searchNotes" placeholder="Cari judul catatan...">
-                </div>
-            </div>
-
-            {{-- Scrollable List --}}
-            <div class="note-list-scroll" id="notesList">
-                @forelse($all_notes as $n)
-                    @php
-                        // Get plain text excerpt (first 50 chars) from markdown or rich content
-                        $excerpt = strip_tags($n->content);
-                        $excerpt = strlen($excerpt) > 50 ? substr($excerpt, 0, 50) . '...' : (empty($excerpt) ? 'Tidak ada konten...' : $excerpt);
-                    @endphp
-                    <a href="{{ route('admin.notes.index', ['id' => $n->id]) }}" 
-                       class="note-card note-item-link {{ isset($current_note) && $current_note->id == $n->id ? 'active' : '' }}"
-                       data-title="{{ strtolower($n->title) }}">
-                        <div class="note-card-title text-truncate">{{ $n->title ?? 'Tanpa Judul' }}</div>
-                        <div class="note-card-excerpt text-truncate-2">{{ $excerpt }}</div>
-                        <div class="note-card-time">
-                            <i class="bi bi-calendar3"></i>
-                            {{ date('d M Y • H:i', strtotime($n->updated_at)) }}
-                        </div>
-                    </a>
-                @empty
-                    <div class="text-center py-5 bg-white rounded-4 border border-light-subtle">
-                        <i class="bi bi-journal-x fs-1 d-block mb-2 text-secondary opacity-30"></i>
-                        <span class="small text-secondary">Belum ada catatan</span>
-                    </div>
-                @endforelse
-            </div>
-        </div>
-
-    </div>
-</div>
-
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Live Search Sidebar Notes
     const searchInput = document.getElementById('searchNotes');
     if (searchInput) {
         searchInput.addEventListener('input', function() {
             const query = this.value.toLowerCase().trim();
             document.querySelectorAll('.note-item-link').forEach(card => {
-                const title = card.getAttribute('data-title');
-                if (title.includes(query)) {
-                    card.style.setProperty('display', 'block', 'important');
-                } else {
-                    card.style.setProperty('display', 'none', 'important');
-                }
+                const title = card.getAttribute('data-title') || '';
+                card.style.display = title.includes(query) ? 'block' : 'none';
             });
         });
     }
 
-    // Auto-save logic
     const noteArea = document.getElementById('adminNoteArea');
     const noteTitle = document.getElementById('noteTitle');
     const saveStatus = document.getElementById('save-status');
     const lastUpdated = document.getElementById('last-updated');
     let timeout = null;
 
+    function setStatus(state, text) {
+        if (!saveStatus) return;
+        saveStatus.className = 'nt-status ' + state;
+        if (state === 'saving') {
+            saveStatus.innerHTML = '<span class="spinner-border spinner-border-sm" style="width:12px;height:12px;" role="status" aria-hidden="true"></span><span>' + text + '</span>';
+        } else if (state === 'error') {
+            saveStatus.innerHTML = '<i class="bi bi-x-circle" aria-hidden="true"></i><span>' + text + '</span>';
+        } else {
+            saveStatus.innerHTML = '<i class="bi bi-check2" aria-hidden="true"></i><span>' + text + '</span>';
+        }
+    }
+
     function saveNote(withAlert = false) {
-        if (!noteArea) return;
-        saveStatus.innerHTML = '<span class="spinner-border spinner-border-sm text-warning me-1"></span> Menyimpan...';
-        
+        if (!noteArea || !noteTitle) return;
+        setStatus('saving', 'Menyimpan...');
+
         fetch("{{ route('admin.notes.update', $current_note->id ?? 0) }}", {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
             },
-            body: JSON.stringify({ 
+            body: JSON.stringify({
                 title: noteTitle.value || 'Tanpa Judul',
-                content: noteArea.value 
+                content: noteArea.value
             })
         })
-        .then(response => response.json())
+        .then(response => {
+            if (!response.ok) throw new Error('Network error');
+            return response.json();
+        })
         .then(data => {
-            saveStatus.innerHTML = '<i class="bi bi-check2-all text-success"></i> Tersimpan';
-            if (data.updated_at) {
-                // Parse date formatting to match server view
-                const d = new Date(data.updated_at);
-                const months = ['Mey', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']; // local short month representation or general format
+            setStatus('saved', 'Tersimpan');
+            if (data.updated_at && lastUpdated) {
                 lastUpdated.innerText = data.updated_at;
             }
-            // Update active note title on sidebar dynamically
-            const activeCard = document.querySelector('.note-card.active .note-card-title');
-            const activeCardExcerpt = document.querySelector('.note-card.active .note-card-excerpt');
+
+            const activeCard = document.querySelector('.nt-item.active');
             if (activeCard) {
-                activeCard.innerText = noteTitle.value || 'Tanpa Judul';
-                activeCard.closest('.note-card').setAttribute('data-title', (noteTitle.value || 'Tanpa Judul').toLowerCase());
-            }
-            if (activeCardExcerpt) {
-                const plainText = noteArea.value.replace(/<\/?[^>]+(>|$)/g, "");
-                activeCardExcerpt.innerText = plainText.length > 50 ? plainText.substring(0, 50) + '...' : (plainText || 'Tidak ada konten...');
+                const titleVal = noteTitle.value || 'Tanpa Judul';
+                const titleEl = activeCard.querySelector('.nt-item-title');
+                const excerptEl = activeCard.querySelector('.nt-item-excerpt');
+                if (titleEl) titleEl.innerText = titleVal;
+                activeCard.setAttribute('data-title', titleVal.toLowerCase());
+                if (excerptEl) {
+                    const plainText = noteArea.value.replace(/<\/?[^>]+(>|$)/g, '').trim();
+                    excerptEl.innerText = plainText.length > 64 ? plainText.substring(0, 64) + '…' : (plainText || 'Belum ada isi catatan.');
+                }
             }
 
             if (withAlert) {
-                Swal.fire({ 
-                    toast: true, 
-                    position: 'top-end', 
-                    icon: 'success', 
-                    title: 'Catatan disimpan!', 
-                    showConfirmButton: false, 
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: 'Catatan disimpan',
+                    showConfirmButton: false,
                     timer: 1500,
-                    background: '#0f172a',
-                    color: '#ffffff'
+                    background: '#ffffff',
+                    color: '#111827'
                 });
             }
         })
-        .catch(err => {
-            saveStatus.innerHTML = '<span class="text-danger"><i class="bi bi-x-circle me-1"></i> Gagal</span>';
+        .catch(() => {
+            setStatus('error', 'Gagal menyimpan');
         });
     }
 
-    if (noteArea) {
+    if (noteArea && noteTitle) {
         [noteArea, noteTitle].forEach(el => {
-            el.addEventListener('keyup', () => {
+            el.addEventListener('input', () => {
                 clearTimeout(timeout);
-                saveStatus.innerHTML = '<span class="spinner-border spinner-border-sm text-warning me-1"></span> Sedang mengetik...';
-                timeout = setTimeout(() => saveNote(false), 2000); 
+                setStatus('saving', 'Mengetik...');
+                timeout = setTimeout(() => saveNote(false), 1800);
             });
         });
-        document.getElementById('manualSave').addEventListener('click', () => saveNote(true));
+
+        const manualSaveBtn = document.getElementById('manualSave');
+        if (manualSaveBtn) {
+            manualSaveBtn.addEventListener('click', () => saveNote(true));
+        }
     }
 });
 
@@ -417,37 +434,34 @@ function createNewNote() {
         inputPlaceholder: 'Misal: Rencana Sponsor Turnamen...',
         showCancelButton: true,
         confirmButtonText: 'Buat Catatan',
-        confirmButtonColor: '#f59e0b',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#facc15',
         cancelButtonColor: '#64748b',
-        background: '#0f172a',
-        color: '#ffffff',
+        background: '#ffffff',
+        color: '#111827',
         customClass: {
-            confirmButton: 'btn btn-warning rounded-pill px-4 fw-bold text-dark',
-            cancelButton: 'btn btn-light rounded-pill px-4 fw-bold text-dark'
+            confirmButton: 'btn btn-sm fw-bold rounded-3 px-3 text-dark',
+            cancelButton: 'btn btn-sm fw-semibold rounded-3 px-3'
         }
     }).then((result) => {
-        if (result.isConfirmed && result.value) {
-            window.location.href = "{{ route('admin.notes.store') }}?title=" + encodeURIComponent(result.value);
+        if (result.isConfirmed && result.value && result.value.trim()) {
+            window.location.href = "{{ route('admin.notes.store') }}?title=" + encodeURIComponent(result.value.trim());
         }
     });
 }
 
 function deleteNote(id) {
     Swal.fire({
-        title: 'Hapus Catatan Ini?',
-        text: "Konten catatan akan hilang secara permanen!",
+        title: 'Hapus catatan ini?',
+        text: 'Konten catatan akan hilang secara permanen.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#ef4444',
-        cancelButtonColor: '#64748b',
         confirmButtonText: 'Ya, Hapus',
         cancelButtonText: 'Batal',
-        background: '#0f172a',
-        color: '#ffffff',
-        customClass: {
-            confirmButton: 'btn btn-danger rounded-pill px-4 fw-bold text-white',
-            cancelButton: 'btn btn-light rounded-pill px-4 fw-bold text-dark'
-        }
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#64748b',
+        background: '#ffffff',
+        color: '#111827'
     }).then((result) => {
         if (result.isConfirmed) {
             window.location.href = "/admin/notes/delete/" + id;
