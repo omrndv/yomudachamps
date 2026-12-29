@@ -35,19 +35,20 @@
     <style>
         :root {
             --cv-font: 'Satoshi', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-            --cv-bg: #f6f7f9;
-            --cv-surface: #ffffff;
-            --cv-surface-muted: #f8fafc;
-            --cv-border: #e8ecf1;
-            --cv-border-strong: #d5dce5;
-            --cv-ink: #111827;
+            --cv-bg: #e9ecf1;
+            --cv-shell: #f4f6f9;
+            --cv-surface: #f8f9fb;
+            --cv-surface-muted: #f1f3f7;
+            --cv-border: #dbe0e8;
+            --cv-border-strong: #c8d0dc;
+            --cv-ink: #1e293b;
             --cv-ink-soft: #334155;
-            --cv-muted: #5b6472; /* WCAG AA > 5.5:1 on white */
-            --cv-yellow: #facc15;
-            --cv-yellow-hover: #eab308;
-            --cv-yellow-soft: #fef9c3;
-            --cv-yellow-tint: #fffbeb;
-            --cv-yellow-ink: #713f12; /* High-contrast amber text */
+            --cv-muted: #526071; /* WCAG AA > 5:1 on soft surface */
+            --cv-yellow: #f2c438;
+            --cv-yellow-hover: #e3b429;
+            --cv-yellow-soft: #f7eed0;
+            --cv-yellow-tint: #f4f0e1;
+            --cv-yellow-ink: #5c4308; /* High-contrast amber text */
             --cv-teal: #0891b2;
             --cv-teal-soft: #ecfeff;
             --cv-emerald: #059669;
@@ -131,7 +132,7 @@
                 top: 0;
                 left: 0;
                 bottom: 0;
-                background: var(--cv-surface);
+                background: var(--cv-shell);
                 color: var(--cv-ink);
                 z-index: 1000;
                 display: flex !important;
@@ -314,7 +315,7 @@
 
         .sidebar-user-card {
             min-width: 0;
-            background: var(--cv-surface-muted);
+            background: #ebeff4;
             border: 1px solid var(--cv-border);
             border-radius: 12px;
             padding: 8px 10px;
@@ -386,13 +387,12 @@
             .admin-topbar {
                 display: flex;
                 align-items: center;
-                justify-content: space-between;
+                justify-content: flex-end;
                 gap: 16px;
                 height: var(--cv-topbar-h);
                 padding: 0 28px;
                 margin-left: var(--cv-sidebar-w);
-                background: rgba(255, 255, 255, 0.92);
-                backdrop-filter: blur(8px);
+                background: var(--cv-shell);
                 border-bottom: 1px solid var(--cv-border);
                 position: sticky;
                 top: 0;
@@ -788,14 +788,6 @@
 
     {{-- Desktop Topbar --}}
     <header class="admin-topbar">
-        <div class="topbar-search" role="search">
-            <label for="adminGlobalSearch" class="visually-hidden">Cari menu atau filter halaman</label>
-            <i class="bi bi-search" aria-hidden="true"></i>
-            <input type="search" id="adminGlobalSearch" placeholder="Cari menu, season, tim..." autocomplete="off">
-            <span class="topbar-kbd" aria-hidden="true">⌘K</span>
-            <div id="globalSearchResults" class="position-absolute start-0 end-0 mt-1 bg-white border rounded-3 shadow-sm d-none overflow-hidden" style="border-color: var(--cv-border) !important; z-index: 1100;" role="listbox" aria-label="Hasil pencarian menu"></div>
-        </div>
-
         <div class="d-flex align-items-center gap-2">
             @if(Auth::check() && Auth::user()->hasPermission('gateway_notifications'))
             <a href="{{ route('admin.settings.gateway_notifications') }}" class="topbar-icon-btn" title="Notifikasi Gateway" aria-label="Buka Notifikasi Gateway">
